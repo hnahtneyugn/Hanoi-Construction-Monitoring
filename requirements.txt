@@ -1,0 +1,3 @@
+earthengine_api==1.7.40
+geemap==0.38.3
+geopandas==1.1.4
