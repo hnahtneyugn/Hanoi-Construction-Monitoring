@@ -1,71 +1,98 @@
 import ee
-import geemap
-import os
-import datetime
 import geopandas as gpd
+import geemap
 
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent
-MAIN_DIR = BASE_DIR / "../data/sentinel_2"
-
-TIME_START, TIME_END = "2020-01-01", "2020-01-30"
-GEOMETRY_FILE_PATH = '../Hanoi_Admin_Borders.geojson'
-BANDS_LIST = ['B2', 'B3', 'B4', 'B8', 'B11', 'B12']
-
-os.makedirs(BASE_DIR, exist_ok=True)
-os.makedirs(MAIN_DIR, exist_ok=True)
-
-ee.Authenticate()
+# Initialize GEE
 ee.Initialize(project='gen-lang-client-0292822679')
 
-
-# Get Hanoi geometry from geojson file
-def get_geometry_file(file):
-    gdf = gpd.read_file(file)
-    area_of_interest = geemap.gdf_to_ee(gdf=gdf)
-
-    return area_of_interest
+BANDS_TO_EXPORT = ['B2', 'B3', 'B4', 'B8', 'B11', 'B12', 'clear_mask']
+GEOMETRY_FILE_PATH = '../hanoi_assets/Hanoi_Admin_Borders.geojson'
+EXPORT_FOLDER = 'Hanoi_Sentinel2_Monthly'
 
 
-def get_dataset(geometry_file_path: str):
-
-    # Mask cloud in Sentinel-2
-    def maskS2clouds(image):
-        qa = image.select('QA60')
-
-        cloudBitMask = 1 << 10
-        cirrusBitMask = 1 << 11
-        mask = qa.bitwiseAnd(cloudBitMask).eq(0).And(qa.bitwiseAnd(cirrusBitMask).eq(0))
-
-        return image.updateMask(mask).divide(10000)
-
-    area_of_interest = get_geometry_file(geometry_file_path)
-    hanoi_geometry = area_of_interest.geometry()
-
-    dataset = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
-                .filterDate(TIME_START, TIME_END) \
-                .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE',20)) \
-                .filter(ee.Filter.bounds(hanoi_geometry)) \
-                .select(BANDS_LIST) \
-                .map(maskS2clouds)
-
-    print('Dataset size:', dataset.size())
-    print('Dataset info:', dataset.getInfo())
-    
-    return dataset, hanoi_geometry
+def get_geometry_file(file_path: str):
+    gdf = gpd.read_file(file_path)
+    return geemap.gdf_to_ee(gdf=gdf).geometry()
 
 
-def download_image(image_list, geometry_polygon):
-    for i in range(image_list.size()):
-        image_object = ee.Image(image_list.get(i))
-        date_str = ee.Date(image_object.get('system:time_start')).format('YYYY-MM-dd').getInfo()
-        geemap.ee_export_image(image_object, filename=f"S2_{date_str}.tif", scale=10, region=geometry_polygon, format='GEO_TIFF')
+def process_s2_image(image):
+    qa = image.select('QA60')
+
+    # Bits 10 and 11 are clouds and cirrus, respectively
+    cloud_bit_mask = 1 << 10
+    cirrus_bit_mask = 1 << 11
+
+    # Binary mask: 1 = Clear, 0 = Cloudy / Cirrus
+    clear_mask = (
+        qa.bitwiseAnd(cloud_bit_mask).eq(0)
+        .And(qa.bitwiseAnd(cirrus_bit_mask).eq(0))
+        .rename('clear_mask')
+    )
+
+    # Select 6 optical bands and scale reflectance (DN / 10000)
+    optical = image.select(['B2', 'B3', 'B4', 'B8', 'B11', 'B12']).multiply(0.0001)
+
+    # Attach the binary mask as the 7th band and cast everything to Float32
+    return optical.addBands(clear_mask).toFloat()
+
+def export_monthly_sentinel2(start_year: int, end_year: int, roi, export_folder: str):
+    s2_collection = (
+        ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
+        .filterBounds(roi)
+        .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 80))
+        .map(process_s2_image)
+    )
+
+    task_count = 0
+
+    for year in range(start_year, end_year + 1):
+        for month in range(1, 13):
+            start_date = ee.Date.fromYMD(year, month, 1)
+            end_date = start_date.advance(1, 'month')
+
+            # Filter for the specific month and compute the median composite
+            monthly_collection = s2_collection.filterDate(start_date, end_date)
+            monthly_composite = monthly_collection.median().clip(roi)
+
+            file_name = f"S2_{year}_{month:02d}"
+
+            # Prepare Float32 image with selected bands
+            export_image = monthly_composite.select(BANDS_TO_EXPORT).toFloat()
+
+            # Create Drive Export Task
+            task = ee.batch.Export.image.toDrive(
+                image=export_image,
+                description=f"Export_{file_name}",
+                folder=export_folder,
+                fileNamePrefix=file_name,
+                region=roi,
+                scale=10,
+                crs='EPSG:32648',
+                maxPixels=1e13,
+                fileFormat='GeoTIFF',
+                formatOptions={
+                    'cloudOptimized': True
+                }
+            )
+
+            # Start asynchronous task in GEE backend
+            task.start()
+            task_count += 1
+            print(f"Submitted task [{task_count}]: {file_name}")
+
+    print(f"\nAll {task_count} export tasks successfully submitted to Google Drive.")
 
 
 def main():
-    dataset, hanoi_geometry = get_dataset(GEOMETRY_FILE_PATH)
-    download_image(dataset.toList(dataset.size()), hanoi_geometry)
+    hanoi_roi = get_geometry_file(GEOMETRY_FILE_PATH)
+    
+    # Run export for the 2018-2025 timeframe (96 monthly composites)
+    export_monthly_sentinel2(
+        start_year=2018,
+        end_year=2025,
+        roi=hanoi_roi,
+        export_folder=EXPORT_FOLDER
+    )
 
 
 if __name__ == "__main__":
