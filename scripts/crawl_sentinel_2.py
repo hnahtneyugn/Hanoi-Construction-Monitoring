@@ -33,7 +33,8 @@ def process_s2_image(image):
     optical = image.select(['B2', 'B3', 'B4', 'B8', 'B11', 'B12']).multiply(0.0001)
 
     # Attach the binary mask as the 7th band and cast everything to Float32
-    return optical.addBands(clear_mask).toFloat()
+    processed = optical.addBands(clear_mask).toFloat()
+    return processed.copyProperties(image, image.propertyNames())
 
 def export_monthly_sentinel2(start_year: int, end_year: int, roi, export_folder: str):
     s2_collection = (
@@ -53,7 +54,7 @@ def export_monthly_sentinel2(start_year: int, end_year: int, roi, export_folder:
             # Filter for the specific month and compute the median composite
             monthly_collection = s2_collection.filterDate(start_date, end_date)
             monthly_composite = monthly_collection.median().clip(roi)
-
+            
             file_name = f"S2_{year}_{month:02d}"
 
             # Prepare Float32 image with selected bands
