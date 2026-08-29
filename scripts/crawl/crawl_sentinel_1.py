@@ -3,11 +3,11 @@ import geopandas as gpd
 import geemap
 
 # Initialize GEE
-ee.Initialize(project='gen-lang-client-0292822679')
+ee.Initialize(project='groundtruth-labels')
 
-BANDS_TO_EXPORT = ['B2', 'B3', 'B4', 'B8', 'B11', 'B12', 'clear_mask']
-GEOMETRY_FILE_PATH = '../hanoi_assets/Hanoi_Admin_Borders.geojson'
-EXPORT_FOLDER = 'Hanoi_Sentinel2_Monthly'
+BANDS_TO_EXPORT = ['VV', 'VH', 'VV/VH']
+GEOMETRY_FILE_PATH = '../../hanoi_assets/Hanoi_Admin_Borders.geojson'
+EXPORT_FOLDER = 'Hanoi_Sentinel1_Monthly'
 
 
 def get_geometry_file(file_path: str):
@@ -15,33 +15,12 @@ def get_geometry_file(file_path: str):
     return geemap.gdf_to_ee(gdf=gdf).geometry()
 
 
-def process_s2_image(image):
-    qa = image.select('QA60')
-
-    # Bits 10 and 11 are clouds and cirrus, respectively
-    cloud_bit_mask = 1 << 10
-    cirrus_bit_mask = 1 << 11
-
-    # Binary mask: 1 = Clear, 0 = Cloudy / Cirrus
-    clear_mask = (
-        qa.bitwiseAnd(cloud_bit_mask).eq(0)
-        .And(qa.bitwiseAnd(cirrus_bit_mask).eq(0))
-        .rename('clear_mask')
-    )
-
-    # Select 6 optical bands and scale reflectance (DN / 10000)
-    optical = image.select(['B2', 'B3', 'B4', 'B8', 'B11', 'B12']).multiply(0.0001)
-
-    # Attach the binary mask as the 7th band and cast everything to Float32
-    processed = optical.addBands(clear_mask).toFloat()
-    return processed.copyProperties(image, image.propertyNames())
-
-def export_monthly_sentinel2(start_year: int, end_year: int, roi, export_folder: str):
-    s2_collection = (
-        ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
+def export_monthly_sentinel1(start_year: int, end_year: int, roi, export_folder: str):
+    s1_collection = (
+        ee.ImageCollection("COPERNICUS/S1_GRD")
         .filterBounds(roi)
-        .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 80))
-        .map(process_s2_image)
+        .filter(ee.Filter.eq('transmitterReceiverPolarisation', ['VV', 'VH']))
+        .filter(ee.Filter.eq('instrumentMode', 'IW'))
     )
 
     task_count = 0
@@ -52,10 +31,15 @@ def export_monthly_sentinel2(start_year: int, end_year: int, roi, export_folder:
             end_date = start_date.advance(1, 'month')
 
             # Filter for the specific month and compute the median composite
-            monthly_collection = s2_collection.filterDate(start_date, end_date)
-            monthly_composite = monthly_collection.median().clip(roi)
-            
-            file_name = f"S2_{year}_{month:02d}"
+            monthly_collection = s1_collection.filterDate(start_date, end_date)
+            monthly_composite = monthly_collection.mean().clip(roi)
+
+            # Create a new band VV / VH
+            vv_vh_expression = 'b("VV") / b("VH")'
+            vv_vh_img = monthly_composite.expression(vv_vh_expression).rename('VV/VH')
+            monthly_composite = monthly_composite.addBands(vv_vh_img)
+
+            file_name = f"S1_{year}_{month:02d}"
 
             # Prepare Float32 image with selected bands
             export_image = monthly_composite.select(BANDS_TO_EXPORT).toFloat()
@@ -88,7 +72,7 @@ def main():
     hanoi_roi = get_geometry_file(GEOMETRY_FILE_PATH)
     
     # Run export for the 2018-2025 timeframe (96 monthly composites)
-    export_monthly_sentinel2(
+    export_monthly_sentinel1(
         start_year=2018,
         end_year=2025,
         roi=hanoi_roi,
