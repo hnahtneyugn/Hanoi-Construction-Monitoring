@@ -3,19 +3,20 @@ import geopandas as gpd
 import geemap
 
 # Initialize GEE
-ee.Initialize(project='grad-25-2-506216')
+ee.Authenticate()
+ee.Initialize(project='thesis12-507117')
 
 BANDS_TO_EXPORT = ['B2', 'B3', 'B4', 'B8', 'B11', 'B12', 'clear_mask']
 GEOMETRY_FILE_PATH = '../../hanoi_assets/Hanoi_Admin_Borders.geojson'
-EXPORT_FOLDER = 'Hanoi_Sentinel2_Monthly'
+EXPORT_FOLDER = 'Hanoi_Sentinel2_Monthly_V2'
 
 
-def get_geometry_file(file_path: str):
+def get_geometry_file(file_path: str) -> ee.Geometry:
     gdf = gpd.read_file(file_path)
     return geemap.gdf_to_ee(gdf=gdf).geometry()
 
 
-def process_s2_image(image):
+def process_s2_image(image: ee.Image) -> ee.Image:
     qa = image.select('QA60')
 
     # Bits 10 and 11 are clouds and cirrus, respectively
@@ -30,10 +31,14 @@ def process_s2_image(image):
     )
 
     # Select 6 optical bands and scale reflectance (DN / 10000)
-    optical = image.select(['B2', 'B3', 'B4', 'B8', 'B11', 'B12']).multiply(0.0001)
+    optical = image.select(['B2', 'B3', 'B4', 'B8', 'B11', 'B12'])
+
+    # Actually mask out cloudy/cirrus pixels BEFORE compositing, so .median()
+    # excludes them instead of blending contaminated values into the result
+    optical_masked = optical.updateMask(clear_mask).divide(10000)
 
     # Attach the binary mask as the 7th band and cast everything to Float32
-    processed = optical.addBands(clear_mask).toFloat()
+    processed = optical_masked.addBands(clear_mask).toFloat()
     return processed.copyProperties(image, image.propertyNames())
 
 def export_monthly_sentinel2(start_year: int, end_year: int, roi, export_folder: str):
@@ -81,7 +86,7 @@ def export_monthly_sentinel2(start_year: int, end_year: int, roi, export_folder:
             task_count += 1
             print(f"Submitted task [{task_count}]: {file_name}")
 
-    print(f"\nAll {task_count} export tasks successfully submitted to Google Drive.")
+    print(f"\nAll {task_count} export tasks successfully submitted to Google Earth Engine.")
 
 
 def main():
