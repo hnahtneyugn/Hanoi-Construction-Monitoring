@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BASE_DIR = "../data/open_buildings_temporal_v1_cleaned"
-OUT_DIR = "../images/height_distributions"
+OUT_DIR = "../images/open_buildings_height_distributions"
 HEIGHT_BAND = 2
 
 def plot_year(path: str, out_path: str):
@@ -28,7 +28,7 @@ def plot_year(path: str, out_path: str):
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
-    print(f"saved -> {out_path}")
+    print(f"Saved to {out_path}")
 
 
 def main():

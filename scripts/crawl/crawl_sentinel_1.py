@@ -4,10 +4,10 @@ import geemap
 
 ee.Initialize(project='groundtruth-labels')
 
-BANDS_TO_EXPORT = ['VV', 'VH', 'VV_VH_ratio_dB']
+# 1. Added 'angle' to the final export list
+BANDS_TO_EXPORT = ['VV', 'VH', 'VV_VH_ratio_dB', 'angle']
 GEOMETRY_FILE_PATH = '../../hanoi_assets/Hanoi_Admin_Borders.geojson'
-EXPORT_FOLDER = 'Hanoi_Sentinel1_Monthly_v2'
-
+EXPORT_FOLDER = 'Hanoi_Sentinel1_Monthly_V3'
 
 def get_geometry_file(file_path: str) -> ee.Geometry:
     gdf = gpd.read_file(file_path)
@@ -33,6 +33,9 @@ def process_monthly_composite(monthly_collection: ee.ImageCollection) -> ee.Imag
 
     # average in LINEAR space
     mean_linear = collection_with_linear.select(['VV_lin', 'VH_lin']).mean()
+    
+    # 2. Average the angle band (already in degrees, no conversion needed)
+    mean_angle = collection_with_linear.select('angle').mean()
 
     # ratio in linear space
     ratio_linear = mean_linear.select('VV_lin').divide(mean_linear.select('VH_lin'))
@@ -42,7 +45,8 @@ def process_monthly_composite(monthly_collection: ee.ImageCollection) -> ee.Imag
     vh_db = linear_to_db(mean_linear.select('VH_lin'), 'VH')
     ratio_db = linear_to_db(ratio_linear, 'VV_VH_ratio_dB')
 
-    return vv_db.addBands(vh_db).addBands(ratio_db)
+    # 3. Append the mean_angle band before returning
+    return vv_db.addBands(vh_db).addBands(ratio_db).addBands(mean_angle)
 
 
 def export_monthly_sentinel1(start_year: int, end_year: int, roi, export_folder: str):
