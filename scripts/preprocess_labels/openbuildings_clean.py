@@ -35,7 +35,7 @@ def clean_data(base_dir: str, sentinel_dir: str, target_dir: str):
             descriptions = src_bldg.descriptions
             
             profile = src_bldg.profile
-            nodata_val = profile.get('nodata', 0) 
+            nodata_val = profile.get('nodata') or 0 
             
             # Read the 3 bands of the Open Buildings raster; shape (3, height, width)
             buildings_array = src_bldg.read() 
