@@ -27,8 +27,8 @@ reference_points = [
     {"name": "construction_site_10","lat": 20.982924, "lon": 105.788734, "label": "construction"}
 ]
 
-CSV_PATH = "../hanoi_assets/sar_threshold_calibration.csv"
-SAR_DIR = "../data/sentinel1_fused"
+CSV_PATH = "../../hanoi_assets/sar_threshold_calibration.csv"
+SAR_DIR = "../../data/sentinel1_fused"
 
 def sample_data(sar_files: list) -> list:
     lons = [p["lon"] for p in reference_points]

@@ -6,9 +6,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-GBA_HEIGHT_TIF = "../data/gba/gba_height_hanoi.tif"
-CLASSIFIED_DIR = "../data/open_buildings_classified"
-OUT_DIR = "../images/height_distributions_post_fusion"
+GBA_HEIGHT_TIF = "../../data/gba/gba_height_hanoi.tif"
+CLASSIFIED_DIR = "../../data/open_buildings_classified"
+OUT_DIR = "../../images/height_distributions_post_fusion"
 
 FINAL_HEIGHT_BAND = 2
 
