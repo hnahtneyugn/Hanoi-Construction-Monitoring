@@ -1,0 +1,609 @@
+../
+├── .gitignore
+├── data/
+│   ├── copernicus_dem/
+│   │   ├── Hanoi_DEM_10m.tif
+│   │   └── Hanoi_DEM_GLO30.tif
+│   ├── final_labels/
+│   │   ├── label_2018.tif
+│   │   ├── label_2019.tif
+│   │   ├── label_2020.tif
+│   │   ├── label_2021.tif
+│   │   ├── label_2022.tif
+│   │   └── label_2023.tif
+│   ├── gba/
+│   │   ├── e105_n25_e110_n20.parquet
+│   │   └── gba_height_hanoi.tif
+│   ├── open_buildings_classified/
+│   │   ├── open_buildings_2018_classified.tif
+│   │   ├── open_buildings_2019_classified.tif
+│   │   ├── open_buildings_2020_classified.tif
+│   │   ├── open_buildings_2021_classified.tif
+│   │   ├── open_buildings_2022_classified.tif
+│   │   └── open_buildings_2023_classified.tif
+│   ├── open_buildings_temporal_v1/
+│   │   ├── OpenBuildingsV1_2018.tif
+│   │   ├── OpenBuildingsV1_2019.tif
+│   │   ├── OpenBuildingsV1_2020.tif
+│   │   ├── OpenBuildingsV1_2021.tif
+│   │   ├── OpenBuildingsV1_2022.tif
+│   │   └── OpenBuildingsV1_2023.tif
+│   ├── open_buildings_temporal_v1_cleaned/
+│   │   ├── open_buildings_2018_cleaned.tif
+│   │   ├── open_buildings_2019_cleaned.tif
+│   │   ├── open_buildings_2020_cleaned.tif
+│   │   ├── open_buildings_2021_cleaned.tif
+│   │   ├── open_buildings_2022_cleaned.tif
+│   │   └── open_buildings_2023_cleaned.tif
+│   ├── openstreetmap/
+│   │   └── road_class_labels.tif
+│   ├── osm_yearly_roads/
+│   │   ├── hanoi_roads_2018.geojson
+│   │   ├── hanoi_roads_2019.geojson
+│   │   ├── hanoi_roads_2020.geojson
+│   │   ├── hanoi_roads_2021.geojson
+│   │   ├── hanoi_roads_2022.geojson
+│   │   ├── hanoi_roads_2023.geojson
+│   │   ├── hanoi_roads_2024.geojson
+│   │   └── hanoi_roads_2025.geojson
+│   ├── phase3/
+│   │   ├── alignment_check.png
+│   │   ├── block_grid.tif
+│   │   ├── block_splits.csv
+│   │   ├── block_splits.geojson
+│   │   ├── buffer_qa.tif
+│   │   ├── norm_stats.json
+│   │   ├── patch_label_stats.csv
+│   │   ├── patch_month_validity.csv
+│   │   ├── patches.csv
+│   │   ├── patches.geojson
+│   │   ├── split_class_coverage.csv
+│   │   ├── usable_mask.tif
+│   │   ├── variogram.png
+│   │   ├── variogram_built.csv
+│   │   └── variogram_change.csv
+│   ├── sentinel1/
+│   │   ├── S1_2018_01_ASC.tif
+│   │   ├── S1_2018_01_DESC.tif
+│   │   ├── S1_2018_02_ASC.tif
+│   │   ├── S1_2018_02_DESC.tif
+│   │   ├── S1_2018_03_ASC.tif
+│   │   ├── S1_2018_03_DESC.tif
+│   │   ├── S1_2018_04_ASC.tif
+│   │   ├── S1_2018_04_DESC.tif
+│   │   ├── S1_2018_05_ASC.tif
+│   │   ├── S1_2018_05_DESC.tif
+│   │   ├── S1_2018_06_ASC.tif
+│   │   ├── S1_2018_06_DESC.tif
+│   │   ├── S1_2018_07_ASC.tif
+│   │   ├── S1_2018_07_DESC.tif
+│   │   ├── S1_2018_08_ASC.tif
+│   │   ├── S1_2018_08_DESC.tif
+│   │   ├── S1_2018_09_ASC.tif
+│   │   ├── S1_2018_09_DESC.tif
+│   │   ├── S1_2018_10_ASC.tif
+│   │   ├── S1_2018_10_DESC.tif
+│   │   ├── S1_2018_11_ASC.tif
+│   │   ├── S1_2018_11_DESC.tif
+│   │   ├── S1_2018_12_ASC.tif
+│   │   ├── S1_2018_12_DESC.tif
+│   │   ├── S1_2019_01_ASC.tif
+│   │   ├── S1_2019_01_DESC.tif
+│   │   ├── S1_2019_02_ASC.tif
+│   │   ├── S1_2019_02_DESC.tif
+│   │   ├── S1_2019_03_ASC.tif
+│   │   ├── S1_2019_03_DESC.tif
+│   │   ├── S1_2019_04_ASC.tif
+│   │   ├── S1_2019_04_DESC.tif
+│   │   ├── S1_2019_05_ASC.tif
+│   │   ├── S1_2019_05_DESC.tif
+│   │   ├── S1_2019_06_ASC.tif
+│   │   ├── S1_2019_06_DESC.tif
+│   │   ├── S1_2019_07_ASC.tif
+│   │   ├── S1_2019_07_DESC.tif
+│   │   ├── S1_2019_08_ASC.tif
+│   │   ├── S1_2019_08_DESC.tif
+│   │   ├── S1_2019_09_ASC.tif
+│   │   ├── S1_2019_09_DESC.tif
+│   │   ├── S1_2019_10_ASC.tif
+│   │   ├── S1_2019_10_DESC.tif
+│   │   ├── S1_2019_11_ASC.tif
+│   │   ├── S1_2019_11_DESC.tif
+│   │   ├── S1_2019_12_ASC.tif
+│   │   ├── S1_2019_12_DESC.tif
+│   │   ├── S1_2020_01_ASC.tif
+│   │   ├── S1_2020_01_DESC.tif
+│   │   ├── S1_2020_02_ASC.tif
+│   │   ├── S1_2020_02_DESC.tif
+│   │   ├── S1_2020_03_ASC.tif
+│   │   ├── S1_2020_03_DESC.tif
+│   │   ├── S1_2020_04_ASC.tif
+│   │   ├── S1_2020_04_DESC.tif
+│   │   ├── S1_2020_05_ASC.tif
+│   │   ├── S1_2020_05_DESC.tif
+│   │   ├── S1_2020_06_ASC.tif
+│   │   ├── S1_2020_06_DESC.tif
+│   │   ├── S1_2020_07_ASC.tif
+│   │   ├── S1_2020_07_DESC.tif
+│   │   ├── S1_2020_08_ASC.tif
+│   │   ├── S1_2020_08_DESC.tif
+│   │   ├── S1_2020_09_ASC.tif
+│   │   ├── S1_2020_09_DESC.tif
+│   │   ├── S1_2020_10_ASC.tif
+│   │   ├── S1_2020_10_DESC.tif
+│   │   ├── S1_2020_11_ASC.tif
+│   │   ├── S1_2020_11_DESC.tif
+│   │   ├── S1_2020_12_ASC.tif
+│   │   ├── S1_2020_12_DESC.tif
+│   │   ├── S1_2021_01_ASC.tif
+│   │   ├── S1_2021_01_DESC.tif
+│   │   ├── S1_2021_02_ASC.tif
+│   │   ├── S1_2021_02_DESC.tif
+│   │   ├── S1_2021_03_ASC.tif
+│   │   ├── S1_2021_03_DESC.tif
+│   │   ├── S1_2021_04_ASC.tif
+│   │   ├── S1_2021_04_DESC.tif
+│   │   ├── S1_2021_05_ASC.tif
+│   │   ├── S1_2021_05_DESC.tif
+│   │   ├── S1_2021_06_ASC.tif
+│   │   ├── S1_2021_06_DESC.tif
+│   │   ├── S1_2021_07_ASC.tif
+│   │   ├── S1_2021_07_DESC.tif
+│   │   ├── S1_2021_08_ASC.tif
+│   │   ├── S1_2021_08_DESC.tif
+│   │   ├── S1_2021_09_ASC.tif
+│   │   ├── S1_2021_09_DESC.tif
+│   │   ├── S1_2021_10_ASC.tif
+│   │   ├── S1_2021_10_DESC.tif
+│   │   ├── S1_2021_11_ASC.tif
+│   │   ├── S1_2021_11_DESC.tif
+│   │   ├── S1_2021_12_ASC.tif
+│   │   ├── S1_2021_12_DESC.tif
+│   │   ├── S1_2022_01_ASC.tif
+│   │   ├── S1_2022_01_DESC.tif
+│   │   ├── S1_2022_02_ASC.tif
+│   │   ├── S1_2022_02_DESC.tif
+│   │   ├── S1_2022_03_ASC.tif
+│   │   ├── S1_2022_03_DESC.tif
+│   │   ├── S1_2022_04_ASC.tif
+│   │   ├── S1_2022_04_DESC.tif
+│   │   ├── S1_2022_05_ASC.tif
+│   │   ├── S1_2022_05_DESC.tif
+│   │   ├── S1_2022_06_ASC.tif
+│   │   ├── S1_2022_06_DESC.tif
+│   │   ├── S1_2022_07_ASC.tif
+│   │   ├── S1_2022_07_DESC.tif
+│   │   ├── S1_2022_08_ASC.tif
+│   │   ├── S1_2022_08_DESC.tif
+│   │   ├── S1_2022_09_ASC.tif
+│   │   ├── S1_2022_09_DESC.tif
+│   │   ├── S1_2022_10_ASC.tif
+│   │   ├── S1_2022_10_DESC.tif
+│   │   ├── S1_2022_11_ASC.tif
+│   │   ├── S1_2022_11_DESC.tif
+│   │   ├── S1_2022_12_ASC.tif
+│   │   ├── S1_2022_12_DESC.tif
+│   │   ├── S1_2023_01_ASC.tif
+│   │   ├── S1_2023_01_DESC.tif
+│   │   ├── S1_2023_02_ASC.tif
+│   │   ├── S1_2023_02_DESC.tif
+│   │   ├── S1_2023_03_ASC.tif
+│   │   ├── S1_2023_03_DESC.tif
+│   │   ├── S1_2023_04_ASC.tif
+│   │   ├── S1_2023_04_DESC.tif
+│   │   ├── S1_2023_05_ASC.tif
+│   │   ├── S1_2023_05_DESC.tif
+│   │   ├── S1_2023_06_ASC.tif
+│   │   ├── S1_2023_06_DESC.tif
+│   │   ├── S1_2023_07_DESC.tif
+│   │   ├── S1_2023_08_ASC.tif
+│   │   ├── S1_2023_08_DESC.tif
+│   │   ├── S1_2023_09_ASC.tif
+│   │   ├── S1_2023_09_DESC.tif
+│   │   ├── S1_2023_10_ASC.tif
+│   │   ├── S1_2023_10_DESC.tif
+│   │   ├── S1_2023_11_ASC.tif
+│   │   ├── S1_2023_11_DESC.tif
+│   │   ├── S1_2023_12_ASC.tif
+│   │   └── S1_2023_12_DESC.tif
+│   ├── sentinel1_lia_corrected/
+│   │   ├── S1_2018_01_ASC_corrected.tif
+│   │   ├── S1_2018_01_DESC_corrected.tif
+│   │   ├── S1_2018_02_ASC_corrected.tif
+│   │   ├── S1_2018_02_DESC_corrected.tif
+│   │   ├── S1_2018_03_ASC_corrected.tif
+│   │   ├── S1_2018_03_DESC_corrected.tif
+│   │   ├── S1_2018_04_ASC_corrected.tif
+│   │   ├── S1_2018_04_DESC_corrected.tif
+│   │   ├── S1_2018_05_ASC_corrected.tif
+│   │   ├── S1_2018_05_DESC_corrected.tif
+│   │   ├── S1_2018_06_ASC_corrected.tif
+│   │   ├── S1_2018_06_DESC_corrected.tif
+│   │   ├── S1_2018_07_ASC_corrected.tif
+│   │   ├── S1_2018_07_DESC_corrected.tif
+│   │   ├── S1_2018_08_ASC_corrected.tif
+│   │   ├── S1_2018_08_DESC_corrected.tif
+│   │   ├── S1_2018_09_ASC_corrected.tif
+│   │   ├── S1_2018_09_DESC_corrected.tif
+│   │   ├── S1_2018_10_ASC_corrected.tif
+│   │   ├── S1_2018_10_DESC_corrected.tif
+│   │   ├── S1_2018_11_ASC_corrected.tif
+│   │   ├── S1_2018_11_DESC_corrected.tif
+│   │   ├── S1_2018_12_ASC_corrected.tif
+│   │   ├── S1_2018_12_DESC_corrected.tif
+│   │   ├── S1_2019_01_ASC_corrected.tif
+│   │   ├── S1_2019_01_DESC_corrected.tif
+│   │   ├── S1_2019_02_ASC_corrected.tif
+│   │   ├── S1_2019_02_DESC_corrected.tif
+│   │   ├── S1_2019_03_ASC_corrected.tif
+│   │   ├── S1_2019_03_DESC_corrected.tif
+│   │   ├── S1_2019_04_ASC_corrected.tif
+│   │   ├── S1_2019_04_DESC_corrected.tif
+│   │   ├── S1_2019_05_ASC_corrected.tif
+│   │   ├── S1_2019_05_DESC_corrected.tif
+│   │   ├── S1_2019_06_ASC_corrected.tif
+│   │   ├── S1_2019_06_DESC_corrected.tif
+│   │   ├── S1_2019_07_ASC_corrected.tif
+│   │   ├── S1_2019_07_DESC_corrected.tif
+│   │   ├── S1_2019_08_ASC_corrected.tif
+│   │   ├── S1_2019_08_DESC_corrected.tif
+│   │   ├── S1_2019_09_ASC_corrected.tif
+│   │   ├── S1_2019_09_DESC_corrected.tif
+│   │   ├── S1_2019_10_ASC_corrected.tif
+│   │   ├── S1_2019_10_DESC_corrected.tif
+│   │   ├── S1_2019_11_ASC_corrected.tif
+│   │   ├── S1_2019_11_DESC_corrected.tif
+│   │   ├── S1_2019_12_ASC_corrected.tif
+│   │   ├── S1_2019_12_DESC_corrected.tif
+│   │   ├── S1_2020_01_ASC_corrected.tif
+│   │   ├── S1_2020_01_DESC_corrected.tif
+│   │   ├── S1_2020_02_ASC_corrected.tif
+│   │   ├── S1_2020_02_DESC_corrected.tif
+│   │   ├── S1_2020_03_ASC_corrected.tif
+│   │   ├── S1_2020_03_DESC_corrected.tif
+│   │   ├── S1_2020_04_ASC_corrected.tif
+│   │   ├── S1_2020_04_DESC_corrected.tif
+│   │   ├── S1_2020_05_ASC_corrected.tif
+│   │   ├── S1_2020_05_DESC_corrected.tif
+│   │   ├── S1_2020_06_ASC_corrected.tif
+│   │   ├── S1_2020_06_DESC_corrected.tif
+│   │   ├── S1_2020_07_ASC_corrected.tif
+│   │   ├── S1_2020_07_DESC_corrected.tif
+│   │   ├── S1_2020_08_ASC_corrected.tif
+│   │   ├── S1_2020_08_DESC_corrected.tif
+│   │   ├── S1_2020_09_ASC_corrected.tif
+│   │   ├── S1_2020_09_DESC_corrected.tif
+│   │   ├── S1_2020_10_ASC_corrected.tif
+│   │   ├── S1_2020_10_DESC_corrected.tif
+│   │   ├── S1_2020_11_ASC_corrected.tif
+│   │   ├── S1_2020_11_DESC_corrected.tif
+│   │   ├── S1_2020_12_ASC_corrected.tif
+│   │   ├── S1_2020_12_DESC_corrected.tif
+│   │   ├── S1_2021_01_ASC_corrected.tif
+│   │   ├── S1_2021_01_DESC_corrected.tif
+│   │   ├── S1_2021_02_ASC_corrected.tif
+│   │   ├── S1_2021_02_DESC_corrected.tif
+│   │   ├── S1_2021_03_ASC_corrected.tif
+│   │   ├── S1_2021_03_DESC_corrected.tif
+│   │   ├── S1_2021_04_ASC_corrected.tif
+│   │   ├── S1_2021_04_DESC_corrected.tif
+│   │   ├── S1_2021_05_ASC_corrected.tif
+│   │   ├── S1_2021_05_DESC_corrected.tif
+│   │   ├── S1_2021_06_ASC_corrected.tif
+│   │   ├── S1_2021_06_DESC_corrected.tif
+│   │   ├── S1_2021_07_ASC_corrected.tif
+│   │   ├── S1_2021_07_DESC_corrected.tif
+│   │   ├── S1_2021_08_ASC_corrected.tif
+│   │   ├── S1_2021_08_DESC_corrected.tif
+│   │   ├── S1_2021_09_ASC_corrected.tif
+│   │   ├── S1_2021_09_DESC_corrected.tif
+│   │   ├── S1_2021_10_ASC_corrected.tif
+│   │   ├── S1_2021_10_DESC_corrected.tif
+│   │   ├── S1_2021_11_ASC_corrected.tif
+│   │   ├── S1_2021_11_DESC_corrected.tif
+│   │   ├── S1_2021_12_ASC_corrected.tif
+│   │   ├── S1_2021_12_DESC_corrected.tif
+│   │   ├── S1_2022_01_ASC_corrected.tif
+│   │   ├── S1_2022_01_DESC_corrected.tif
+│   │   ├── S1_2022_02_ASC_corrected.tif
+│   │   ├── S1_2022_02_DESC_corrected.tif
+│   │   ├── S1_2022_03_ASC_corrected.tif
+│   │   ├── S1_2022_03_DESC_corrected.tif
+│   │   ├── S1_2022_04_ASC_corrected.tif
+│   │   ├── S1_2022_04_DESC_corrected.tif
+│   │   ├── S1_2022_05_ASC_corrected.tif
+│   │   ├── S1_2022_05_DESC_corrected.tif
+│   │   ├── S1_2022_06_ASC_corrected.tif
+│   │   ├── S1_2022_06_DESC_corrected.tif
+│   │   ├── S1_2022_07_ASC_corrected.tif
+│   │   ├── S1_2022_07_DESC_corrected.tif
+│   │   ├── S1_2022_08_ASC_corrected.tif
+│   │   ├── S1_2022_08_DESC_corrected.tif
+│   │   ├── S1_2022_09_ASC_corrected.tif
+│   │   ├── S1_2022_09_DESC_corrected.tif
+│   │   ├── S1_2022_10_ASC_corrected.tif
+│   │   ├── S1_2022_10_DESC_corrected.tif
+│   │   ├── S1_2022_11_ASC_corrected.tif
+│   │   ├── S1_2022_11_DESC_corrected.tif
+│   │   ├── S1_2022_12_ASC_corrected.tif
+│   │   ├── S1_2022_12_DESC_corrected.tif
+│   │   ├── S1_2023_01_ASC_corrected.tif
+│   │   ├── S1_2023_01_DESC_corrected.tif
+│   │   ├── S1_2023_02_ASC_corrected.tif
+│   │   ├── S1_2023_02_DESC_corrected.tif
+│   │   ├── S1_2023_03_ASC_corrected.tif
+│   │   ├── S1_2023_03_DESC_corrected.tif
+│   │   ├── S1_2023_04_ASC_corrected.tif
+│   │   ├── S1_2023_04_DESC_corrected.tif
+│   │   ├── S1_2023_05_ASC_corrected.tif
+│   │   ├── S1_2023_05_DESC_corrected.tif
+│   │   ├── S1_2023_06_ASC_corrected.tif
+│   │   ├── S1_2023_06_DESC_corrected.tif
+│   │   ├── S1_2023_07_DESC_corrected.tif
+│   │   ├── S1_2023_08_ASC_corrected.tif
+│   │   ├── S1_2023_08_DESC_corrected.tif
+│   │   ├── S1_2023_09_ASC_corrected.tif
+│   │   ├── S1_2023_09_DESC_corrected.tif
+│   │   ├── S1_2023_10_ASC_corrected.tif
+│   │   ├── S1_2023_10_DESC_corrected.tif
+│   │   ├── S1_2023_11_ASC_corrected.tif
+│   │   ├── S1_2023_11_DESC_corrected.tif
+│   │   ├── S1_2023_12_ASC_corrected.tif
+│   │   └── S1_2023_12_DESC_corrected.tif
+│   ├── sentinel1_stacked/
+│   │   ├── S1_stacked_2018_01.tif
+│   │   ├── S1_stacked_2018_02.tif
+│   │   ├── S1_stacked_2018_03.tif
+│   │   ├── S1_stacked_2018_04.tif
+│   │   ├── S1_stacked_2018_05.tif
+│   │   ├── S1_stacked_2018_06.tif
+│   │   ├── S1_stacked_2018_07.tif
+│   │   ├── S1_stacked_2018_08.tif
+│   │   ├── S1_stacked_2018_09.tif
+│   │   ├── S1_stacked_2018_10.tif
+│   │   ├── S1_stacked_2018_11.tif
+│   │   ├── S1_stacked_2018_12.tif
+│   │   ├── S1_stacked_2019_01.tif
+│   │   ├── S1_stacked_2019_02.tif
+│   │   ├── S1_stacked_2019_03.tif
+│   │   ├── S1_stacked_2019_04.tif
+│   │   ├── S1_stacked_2019_05.tif
+│   │   ├── S1_stacked_2019_06.tif
+│   │   ├── S1_stacked_2019_07.tif
+│   │   ├── S1_stacked_2019_08.tif
+│   │   ├── S1_stacked_2019_09.tif
+│   │   ├── S1_stacked_2019_10.tif
+│   │   ├── S1_stacked_2019_11.tif
+│   │   ├── S1_stacked_2019_12.tif
+│   │   ├── S1_stacked_2020_01.tif
+│   │   ├── S1_stacked_2020_02.tif
+│   │   ├── S1_stacked_2020_03.tif
+│   │   ├── S1_stacked_2020_04.tif
+│   │   ├── S1_stacked_2020_05.tif
+│   │   ├── S1_stacked_2020_06.tif
+│   │   ├── S1_stacked_2020_07.tif
+│   │   ├── S1_stacked_2020_08.tif
+│   │   ├── S1_stacked_2020_09.tif
+│   │   ├── S1_stacked_2020_10.tif
+│   │   ├── S1_stacked_2020_11.tif
+│   │   ├── S1_stacked_2020_12.tif
+│   │   ├── S1_stacked_2021_01.tif
+│   │   ├── S1_stacked_2021_02.tif
+│   │   ├── S1_stacked_2021_03.tif
+│   │   ├── S1_stacked_2021_04.tif
+│   │   ├── S1_stacked_2021_05.tif
+│   │   ├── S1_stacked_2021_06.tif
+│   │   ├── S1_stacked_2021_07.tif
+│   │   ├── S1_stacked_2021_08.tif
+│   │   ├── S1_stacked_2021_09.tif
+│   │   ├── S1_stacked_2021_10.tif
+│   │   ├── S1_stacked_2021_11.tif
+│   │   ├── S1_stacked_2021_12.tif
+│   │   ├── S1_stacked_2022_01.tif
+│   │   ├── S1_stacked_2022_02.tif
+│   │   ├── S1_stacked_2022_03.tif
+│   │   ├── S1_stacked_2022_04.tif
+│   │   ├── S1_stacked_2022_05.tif
+│   │   ├── S1_stacked_2022_06.tif
+│   │   ├── S1_stacked_2022_07.tif
+│   │   ├── S1_stacked_2022_08.tif
+│   │   ├── S1_stacked_2022_09.tif
+│   │   ├── S1_stacked_2022_10.tif
+│   │   ├── S1_stacked_2022_11.tif
+│   │   ├── S1_stacked_2022_12.tif
+│   │   ├── S1_stacked_2023_01.tif
+│   │   ├── S1_stacked_2023_02.tif
+│   │   ├── S1_stacked_2023_03.tif
+│   │   ├── S1_stacked_2023_04.tif
+│   │   ├── S1_stacked_2023_05.tif
+│   │   ├── S1_stacked_2023_06.tif
+│   │   ├── S1_stacked_2023_07.tif
+│   │   ├── S1_stacked_2023_08.tif
+│   │   ├── S1_stacked_2023_09.tif
+│   │   ├── S1_stacked_2023_10.tif
+│   │   ├── S1_stacked_2023_11.tif
+│   │   └── S1_stacked_2023_12.tif
+│   ├── sentinel2/
+│   │   ├── S2_2018_01.tif
+│   │   ├── S2_2018_03.tif
+│   │   ├── S2_2018_04.tif
+│   │   ├── S2_2018_10.tif
+│   │   ├── S2_2018_11.tif
+│   │   ├── S2_2018_12.tif
+│   │   ├── S2_2019_02.tif
+│   │   ├── S2_2019_03.tif
+│   │   ├── S2_2019_04.tif
+│   │   ├── S2_2019_05.tif
+│   │   ├── S2_2019_06.tif
+│   │   ├── S2_2019_07.tif
+│   │   ├── S2_2019_08.tif
+│   │   ├── S2_2019_09.tif
+│   │   ├── S2_2019_10.tif
+│   │   ├── S2_2019_11.tif
+│   │   ├── S2_2019_12.tif
+│   │   ├── S2_2020_01.tif
+│   │   ├── S2_2020_02.tif
+│   │   ├── S2_2020_03.tif
+│   │   ├── S2_2020_04.tif
+│   │   ├── S2_2020_05.tif
+│   │   ├── S2_2020_06.tif
+│   │   ├── S2_2020_07.tif
+│   │   ├── S2_2020_08.tif
+│   │   ├── S2_2020_09.tif
+│   │   ├── S2_2020_10.tif
+│   │   ├── S2_2020_11.tif
+│   │   ├── S2_2020_12.tif
+│   │   ├── S2_2021_01.tif
+│   │   ├── S2_2021_02.tif
+│   │   ├── S2_2021_03.tif
+│   │   ├── S2_2021_05.tif
+│   │   ├── S2_2021_06.tif
+│   │   ├── S2_2021_07.tif
+│   │   ├── S2_2021_08.tif
+│   │   ├── S2_2021_09.tif
+│   │   ├── S2_2021_10.tif
+│   │   ├── S2_2021_11.tif
+│   │   ├── S2_2021_12.tif
+│   │   ├── S2_2022_01.tif
+│   │   ├── S2_2022_03.tif
+│   │   ├── S2_2022_04.tif
+│   │   ├── S2_2022_05.tif
+│   │   ├── S2_2022_06.tif
+│   │   ├── S2_2022_07.tif
+│   │   ├── S2_2022_08.tif
+│   │   ├── S2_2022_09.tif
+│   │   ├── S2_2022_10.tif
+│   │   └── S2_2022_11.tif
+│   └── sentinel2_processed/
+│       ├── S2_2018_01_indices.tif
+│       ├── S2_2018_03_indices.tif
+│       ├── S2_2018_04_indices.tif
+│       ├── S2_2018_10_indices.tif
+│       ├── S2_2018_11_indices.tif
+│       ├── S2_2018_12_indices.tif
+│       ├── S2_2019_02_indices.tif
+│       ├── S2_2019_03_indices.tif
+│       ├── S2_2019_04_indices.tif
+│       ├── S2_2019_07_indices.tif
+│       ├── S2_2019_08_indices.tif
+│       ├── S2_2019_09_indices.tif
+│       ├── S2_2019_10_indices.tif
+│       ├── S2_2019_11_indices.tif
+│       ├── S2_2019_12_indices.tif
+│       ├── S2_2020_01_indices.tif
+│       ├── S2_2020_02_indices.tif
+│       ├── S2_2020_03_indices.tif
+│       ├── S2_2020_04_indices.tif
+│       ├── S2_2020_05_indices.tif
+│       ├── S2_2020_06_indices.tif
+│       ├── S2_2020_07_indices.tif
+│       ├── S2_2020_08_indices.tif
+│       ├── S2_2020_09_indices.tif
+│       ├── S2_2020_10_indices.tif
+│       ├── S2_2020_11_indices.tif
+│       ├── S2_2020_12_indices.tif
+│       ├── S2_2021_01_indices.tif
+│       ├── S2_2021_02_indices.tif
+│       ├── S2_2021_03_indices.tif
+│       ├── S2_2021_05_indices.tif
+│       ├── S2_2021_06_indices.tif
+│       ├── S2_2021_07_indices.tif
+│       ├── S2_2021_08_indices.tif
+│       ├── S2_2021_09_indices.tif
+│       ├── S2_2021_10_indices.tif
+│       ├── S2_2021_11_indices.tif
+│       ├── S2_2021_12_indices.tif
+│       ├── S2_2022_01_indices.tif
+│       ├── S2_2022_03_indices.tif
+│       ├── S2_2022_04_indices.tif
+│       ├── S2_2022_05_indices.tif
+│       ├── S2_2022_06_indices.tif
+│       ├── S2_2022_07_indices.tif
+│       ├── S2_2022_08_indices.tif
+│       ├── S2_2022_09_indices.tif
+│       ├── S2_2022_10_indices.tif
+│       ├── S2_2022_11_indices.tif
+│       ├── S2_2022_12_indices.tif
+│       ├── S2_2023_01_indices.tif
+│       ├── S2_2023_02_indices.tif
+│       ├── S2_2023_03_indices.tif
+│       ├── S2_2023_04_indices.tif
+│       ├── S2_2023_05_indices.tif
+│       ├── S2_2023_06_indices.tif
+│       ├── S2_2023_08_indices.tif
+│       ├── S2_2023_09_indices.tif
+│       ├── S2_2023_10_indices.tif
+│       ├── S2_2023_11_indices.tif
+│       └── S2_2023_12_indices.tif
+├── hanoi_assets/
+│   ├── Hanoi_Admin_Borders.geojson
+│   ├── Hanoi_Wards_2025.zip
+│   ├── sar_threshold_calibration.csv
+│   ├── sentinel2_bands_logs.csv
+│   └── sentinel2_bands_logs.txt
+├── images/
+│   ├── height_distributions_post_fusion/
+│   │   ├── gba_height_dist.png
+│   │   ├── open_buildings_2018_classified_final_height_dist.png
+│   │   ├── open_buildings_2019_classified_final_height_dist.png
+│   │   ├── open_buildings_2020_classified_final_height_dist.png
+│   │   ├── open_buildings_2021_classified_final_height_dist.png
+│   │   ├── open_buildings_2022_classified_final_height_dist.png
+│   │   └── open_buildings_2023_classified_final_height_dist.png
+│   └── open_buildings_height_distributions/
+│       ├── open_buildings_2018_cleaned_height_dist.png
+│       ├── open_buildings_2019_cleaned_height_dist.png
+│       ├── open_buildings_2020_cleaned_height_dist.png
+│       ├── open_buildings_2021_cleaned_height_dist.png
+│       ├── open_buildings_2022_cleaned_height_dist.png
+│       └── open_buildings_2023_cleaned_height_dist.png
+├── README.md
+├── requirements.txt
+├── scripts/
+│   ├── crawl/
+│   │   ├── crawl_copernicus_dem.py
+│   │   ├── crawl_openbuildings_temporal_v1.py
+│   │   ├── crawl_openstreetmap.py
+│   │   ├── crawl_sentinel_1.py
+│   │   └── crawl_sentinel_2.py
+│   ├── miscellaneous/
+│   │   ├── directory_tree.txt
+│   │   ├── handle_sentinel2_bands_logs.py
+│   │   └── print_directory_tree.py
+│   ├── preprocess_data/
+│   │   ├── compute_bands_sentinel_2.py
+│   │   ├── compute_lia_correction.py
+│   │   ├── compute_norm_stats.py
+│   │   ├── reproject_dem.py
+│   │   └── stack_sar_orbits.py
+│   ├── preprocess_labels/
+│   │   ├── assemble_labels.py
+│   │   ├── classify_buildings.py
+│   │   ├── openbuildings_clean.py
+│   │   ├── rasterize_gba.py
+│   │   └── rasterize_openstreetmap.py
+│   └── spatial_partition/
+│       ├── apply_buffer.py
+│       ├── audit_grids.py
+│       ├── estimate_autocorrelation_range.py
+│       ├── patches_to_geojson.py
+│       ├── split_blocks.py
+│       └── tile_patches.py
+└── test/
+    ├── data/
+    │   ├── check_sar_threshold_calibration.py
+    │   ├── test_mask.ipynb
+    │   ├── test_sentinel2.ipynb
+    │   └── test_sentinel2_logs.ipynb
+    ├── labels/
+    │   ├── check_height_threshold.py
+    │   ├── check_post_fusion_height.py
+    │   ├── test_gba.ipynb
+    │   ├── test_labels.py
+    │   ├── test_openbuildings.ipynb
+    │   ├── test_openstreetmap.ipynb
+    │   └── test_rasterize.ipynb
+    └── spatial/
+        ├── check_alignment.py
+        ├── check_split_coverage.py
+        └── test_data.py

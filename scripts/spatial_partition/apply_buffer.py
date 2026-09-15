@@ -1,5 +1,4 @@
 import os
-
 import numpy as np
 import rasterio
 from scipy.ndimage import distance_transform_cdt

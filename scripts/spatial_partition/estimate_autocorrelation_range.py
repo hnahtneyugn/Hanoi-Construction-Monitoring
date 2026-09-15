@@ -1,32 +1,15 @@
 import os
 import numpy as np
 import rasterio
+from scipy.optimize import curve_fit
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
-try:
-    from scipy.optimize import curve_fit
-    HAVE_SCIPY = True
-except ImportError:
-    HAVE_SCIPY = False
 
-try:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    HAVE_MPL = True
-except ImportError:
-    HAVE_MPL = False
-
-# ----------------------------------------------------------------------------
-# CONFIG
-# ----------------------------------------------------------------------------
 LABEL_PATTERN = "../../data/final_labels/label_{y}.tif"
 OUT_DIR = "../../data/phase3"
 
-# Years used for the BUILT field. Avoid 2018 and 2020: 12th_Sep.md records them
-# at 55.87% and 62.39% background vs the 51.43% geometric baseline, i.e. heavy
-# December cloud. Cloud holes are themselves spatially clustered and would
-# contaminate the variogram with a cloud-shaped autocorrelation signal rather
-# than an urban-fabric one.
 BUILT_YEARS = [2019, 2021, 2022, 2023]
 
 # Year pair for the CHANGE field. Both must be clean years (see above).
@@ -155,7 +138,7 @@ def spherical_model(h, nugget, sill, rng_):
 def fit_range(lag_m, gamma, counts):
     """Returns dict of fitted ranges in metres, or {} if fitting unavailable."""
     ok = np.isfinite(gamma) & (counts >= MIN_PAIRS)
-    if ok.sum() < 6 or not HAVE_SCIPY:
+    if ok.sum() < 6:
         return {}
     x, y = lag_m[ok], gamma[ok]
     sill0 = float(np.nanmax(y))
@@ -242,8 +225,6 @@ def main():
         emp = empirical_range(lag_m, gamma, counts)
         print()
         print("  RANGE ESTIMATES")
-        if not HAVE_SCIPY:
-            print("    scipy unavailable -- model fitting skipped")
         for name, d in fits.items():
             if "error" in d:
                 print(f"    {name:<12}: fit failed ({d['error'][:50]})")
@@ -259,9 +240,7 @@ def main():
                           "counts": counts, "px_m": px_m}
         print()
 
-    # ------------------------------------------------------------------
-    # Recommendation
-    # ------------------------------------------------------------------
+
     print("=" * 78)
     print("RECOMMENDATION")
     print("=" * 78)
@@ -299,34 +278,26 @@ def main():
         need = ps + 2 * chosen_px
         print(f"    patch {ps:>3} px: needs >= {need} px "
               f"({need * px_m / 1000:.2f} km) of block per patch row/col")
-    print()
-    print("CAVEAT to carry into the methodology: this is the autocorrelation")
-    print("range of the RAW LABEL FIELD, not of model residuals. Roberts et al.")
-    print("specify residuals. Raw-field range is an overestimate, so this")
-    print("buffer is conservative -- state it as an approximation.")
 
-    if HAVE_MPL:
-        fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
-        for ax, (field, r) in zip(axes, results.items()):
-            ok = r["counts"] >= MIN_PAIRS
-            ax.plot(r["lag_m"][ok], r["gamma"][ok], "o-", ms=3, lw=1)
-            for name, d in r["fits"].items():
-                if "range_m" in d:
-                    ax.axvline(d["range_m"], ls="--", lw=1,
-                               label=f"{name} range {d['range_m']:.0f} m")
-            ax.set_xscale("log")
-            ax.set_xlabel("lag distance (m)")
-            ax.set_ylabel("semivariance")
-            ax.set_title(f"{field}")
-            ax.legend(fontsize=8)
-            ax.grid(alpha=0.3)
-        fig.tight_layout()
-        p = os.path.join(OUT_DIR, "variogram.png")
-        fig.savefig(p, dpi=150)
-        print(f"\nWrote {p}")
-    else:
-        print("\nmatplotlib unavailable -- plot skipped (CSVs still written).")
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+    for ax, (field, r) in zip(axes, results.items()):
+        ok = r["counts"] >= MIN_PAIRS
+        ax.plot(r["lag_m"][ok], r["gamma"][ok], "o-", ms=3, lw=1)
+        for name, d in r["fits"].items():
+            if "range_m" in d:
+                ax.axvline(d["range_m"], ls="--", lw=1,
+                            label=f"{name} range {d['range_m']:.0f} m")
+        ax.set_xscale("log")
+        ax.set_xlabel("lag distance (m)")
+        ax.set_ylabel("semivariance")
+        ax.set_title(f"{field}")
+        ax.legend(fontsize=8)
+        ax.grid(alpha=0.3)
+    fig.tight_layout()
+    p = os.path.join(OUT_DIR, "variogram.png")
+    fig.savefig(p, dpi=150)
 
+    print(f"\nWrote {p}")
 
 if __name__ == "__main__":
     main()

@@ -239,9 +239,6 @@ def main():
     write_csv(os.path.join(OUT_DIR, "patch_label_stats.csv"),
               "patch_id,year,month,invalid_frac,built_frac,class2_frac,usable", label_rows)
 
-    print("QA: load patches.csv positions over usable_mask.tif and confirm no patch crosses a boundary")
-    print("QA: read one patch window from an S2 tensor and the matching label, confirm they show the same ground")
-
     print("Done")
 
 if __name__ == "__main__":

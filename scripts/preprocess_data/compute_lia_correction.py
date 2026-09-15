@@ -20,34 +20,33 @@ def load_dem(dem_path: str):
         dem = src.read(1).astype(np.float64)
         transform = src.transform
         pixel_size_x = transform.a
-        pixel_size_y = -transform.e  # e is negative for north-up rasters
+        pixel_size_y = -transform.e
     return dem, pixel_size_x, pixel_size_y
 
 
 def compute_slope_aspect(dem: np.ndarray, px: float, py: float):
     """
-    Simple central-difference slope/aspect on the 10 m grid.
-    dem is assumed already on the same grid/CRS as the S1 rasters
+    Central-difference slope and aspect on the 10 m grid.
+    np.gradient(f, dy, dx) returns (d/drow, d/dcol); rows increase southward on a
+    north-up raster, so the northward gradient is -dzdy.
+    Aspect is the compass bearing of the downslope direction (0=N, 90=E),
+    i.e. atan2(east, north) of the negated uphill gradient.
     """
-    dzdy, dzdx = np.gradient(dem, py, px)  # note: np.gradient(f, dy, dx) -> (d/drow, d/dcol)
+    dzdy, dzdx = np.gradient(dem, py, px)
 
     slope_rad = np.arctan(np.sqrt(dzdx ** 2 + dzdy ** 2))
     slope_deg = np.degrees(slope_rad)
 
-    # aspect: compass bearing (0=N, 90=E, clockwise), downslope direction
-    # math convention atan2(dx, -dy) gives bearing from north for north-up grid
-    aspect_deg = np.degrees(np.arctan2(dzdx, -dzdy))
-    aspect_deg = (450.0 - aspect_deg) % 360.0  # flip to compass, downslope-facing
+    aspect_deg = np.degrees(np.arctan2(-dzdx, dzdy)) % 360.0
 
     return slope_deg, aspect_deg
 
 
 def estimate_look_azimuth(angle_band: np.ndarray, px: float, py: float):
     """
-    Approximate the SAR range/look azimuth from the spatial gradient of the
-    incidence angle band itself (angle increases from near-range to
-    far-range across the swath) — avoids needing exact platform heading
-    metadata, which GEE doesn't expose per-scene.
+    Compass bearing of the ground-projected look direction, taken from the
+    spatial gradient of the incidence angle band, which increases from near
+    range to far range across the swath.
     """
     dady, dadx = np.gradient(angle_band, py, px)
     azimuth_deg = np.degrees(np.arctan2(dadx, -dady)) % 360.0
@@ -98,8 +97,6 @@ def process_file(s1_path: str, dem: np.ndarray, slope_deg: np.ndarray,
     look_azimuth_deg = estimate_look_azimuth(incidence_deg, px, py)
     lia_deg = compute_lia_deg(slope_deg, aspect_deg, incidence_deg, look_azimuth_deg)
 
-    # mask out near-grazing / shadow-prone geometry where the correction
-    # factor is unstable (LIA close to 90 deg)
     unstable = lia_deg >= 85
 
     vv_corrected = correct_backscatter_db(vv_db, lia_deg, REFERENCE_ANGLE_DEG)
@@ -111,7 +108,7 @@ def process_file(s1_path: str, dem: np.ndarray, slope_deg: np.ndarray,
     with rasterio.open(out_path, "w", **profile) as dst:
         dst.write(vv_corrected, 1)
         dst.write(vh_corrected, 2)
-        dst.write(incidence_deg.astype(np.float32), 3)  # passthrough, useful downstream
+        dst.write(incidence_deg.astype(np.float32), 3)
         dst.set_band_description(1, "VV_lia_corrected")
         dst.set_band_description(2, "VH_lia_corrected")
         dst.set_band_description(3, "incidence_angle_deg")
