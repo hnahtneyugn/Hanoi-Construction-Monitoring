@@ -52,12 +52,17 @@
 │   │   ├── block_splits.csv
 │   │   ├── block_splits.geojson
 │   │   ├── buffer_qa.tif
+│   │   ├── class_prevalence.csv
+│   │   ├── flicker_attribution.csv
+│   │   ├── flicker_map.tif
+│   │   ├── label_transitions.csv
 │   │   ├── norm_stats.json
 │   │   ├── patch_label_stats.csv
 │   │   ├── patch_month_validity.csv
 │   │   ├── patches.csv
 │   │   ├── patches.geojson
 │   │   ├── split_class_coverage.csv
+│   │   ├── toggle_stats.csv
 │   │   ├── usable_mask.tif
 │   │   ├── variogram.png
 │   │   ├── variogram_built.csv
@@ -473,7 +478,20 @@
 │   │   ├── S2_2022_08.tif
 │   │   ├── S2_2022_09.tif
 │   │   ├── S2_2022_10.tif
-│   │   └── S2_2022_11.tif
+│   │   ├── S2_2022_11.tif
+│   │   ├── S2_2022_12.tif
+│   │   ├── S2_2023_01.tif
+│   │   ├── S2_2023_02.tif
+│   │   ├── S2_2023_03.tif
+│   │   ├── S2_2023_04.tif
+│   │   ├── S2_2023_05.tif
+│   │   ├── S2_2023_06.tif
+│   │   ├── S2_2023_07.tif
+│   │   ├── S2_2023_08.tif
+│   │   ├── S2_2023_09.tif
+│   │   ├── S2_2023_10.tif
+│   │   ├── S2_2023_11.tif
+│   │   └── S2_2023_12.tif
 │   └── sentinel2_processed/
 │       ├── S2_2018_01_indices.tif
 │       ├── S2_2018_03_indices.tif
@@ -538,7 +556,9 @@
 ├── hanoi_assets/
 │   ├── Hanoi_Admin_Borders.geojson
 │   ├── Hanoi_Wards_2025.zip
+│   ├── sar_calibration_derived.csv
 │   ├── sar_threshold_calibration.csv
+│   ├── sar_threshold_calibration_stacked.csv
 │   ├── sentinel2_bands_logs.csv
 │   └── sentinel2_bands_logs.txt
 ├── images/
@@ -582,27 +602,62 @@
 │   │   ├── openbuildings_clean.py
 │   │   ├── rasterize_gba.py
 │   │   └── rasterize_openstreetmap.py
-│   └── spatial_partition/
-│       ├── apply_buffer.py
-│       ├── audit_grids.py
-│       ├── estimate_autocorrelation_range.py
-│       ├── patches_to_geojson.py
-│       ├── split_blocks.py
-│       └── tile_patches.py
+│   ├── spatial_partition/
+│   │   ├── apply_buffer.py
+│   │   ├── audit_grids.py
+│   │   ├── estimate_autocorrelation_range.py
+│   │   ├── patches_to_geojson.py
+│   │   ├── split_blocks.py
+│   │   └── tile_patches.py
+│   └── visualization/
+├── src/
+│   ├── __init__.py
+│   ├── configs/
+│   │   ├── base.yaml
+│   │   ├── ds_unet.yaml
+│   │   ├── proposed.yaml
+│   │   ├── s2_only.yaml
+│   │   ├── stcd_effv2t.yaml
+│   │   └── supervised_only.yaml
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── decoders.py
+│   │   ├── dual_stream.py
+│   │   ├── encoders.py
+│   │   └── siamese.py
+│   ├── training/
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   ├── dataset.py
+│   │   ├── losses.py
+│   │   ├── metrics.py
+│   │   └── train.py
+│   └── utils/
+│       ├── __init__.py
+│       ├── acf_baseline.py
+│       ├── evaluate.py
+│       ├── overfit_one.py
+│       ├── plot_history.py
+│       └── visualization.py
 └── test/
     ├── data/
     │   ├── check_sar_threshold_calibration.py
+    │   ├── derive_sar_calibration.py
     │   ├── test_mask.ipynb
+    │   ├── test_sentinel1.ipynb
     │   ├── test_sentinel2.ipynb
     │   └── test_sentinel2_logs.ipynb
     ├── labels/
     │   ├── check_height_threshold.py
+    │   ├── check_label_stability.py
     │   ├── check_post_fusion_height.py
     │   ├── test_gba.ipynb
     │   ├── test_labels.py
     │   ├── test_openbuildings.ipynb
     │   ├── test_openstreetmap.ipynb
     │   └── test_rasterize.ipynb
+    ├── others/
+    │   └── check_tiling.py
     └── spatial/
         ├── check_alignment.py
         ├── check_split_coverage.py

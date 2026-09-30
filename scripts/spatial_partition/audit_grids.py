@@ -5,21 +5,25 @@ import rasterio
 
 REFERENCE_RASTER = "../../data/final_labels/label_2023.tif"
 
-# Glob patterns for every raster family that Phase 3 will read windows from.
+PATCH_SIZE = 128
+BLOCK_GRID = 15
+
+# Expected file and band counts after the orbit-stacking rework. A mismatch
+# means the pipeline produced something other than what is expected.
 RASTER_FAMILIES = {
-    "labels": "../../data/final_labels/label_*.tif",
-    "s2_indices": "../../data/sentinel2_processed/*.tif",
-    "s1_fused": "../../data/sentinel1_fused/*.tif",
-    "roads": "../../data/openstreetmap/road_class_labels.tif",
+    "labels": ("../../data/final_labels/label_*.tif", 6, 2),
+    "s2_indices": ("../../data/sentinel2_processed/*.tif", 60, 4),
+    "s1_stacked": ("../../data/sentinel1_stacked/*.tif", 72, 4),
+    "roads": ("../../data/openstreetmap/road_class_labels.tif", 1, 1),
+    "usable_mask": ("../../data/phase3/usable_mask.tif", 1, 1),
 }
 
-# Affine transforms are floats. Exact equality is too strict (GEE/rasterio
-# round-tripping introduces sub-nanometre drift); anything above this is a
-# genuine misalignment. 1e-6 m = 1 micrometre, i.e. 1e-7 of a pixel.
+# Affine transforms are floats, so exact equality is too strict. 1e-6 m is one
+# micrometre, a ten-millionth of a pixel; anything larger is real misalignment.
 TRANSFORM_TOL = 1e-6
 
 
-def describe(path):
+def describe(path: str):
     with rasterio.open(path) as src:
         return {
             "crs": src.crs,
@@ -28,72 +32,100 @@ def describe(path):
             "count": src.count,
             "dtypes": src.dtypes,
             "nodata": src.nodata,
+            "descriptions": src.descriptions,
         }
+
+
+def print_reference(ref: dict):
+    height, width = ref["shape"]
+    px_w = abs(ref["transform"][0])
+    px_h = abs(ref["transform"][4])
+    extent_x = width * px_w / 1000.0
+    extent_y = height * px_h / 1000.0
+
+    print(f"Reference raster: {REFERENCE_RASTER}")
+    print(f"CRS: {ref['crs']}")
+    print(f"Shape: {height} x {width} = {height * width:,} px")
+    print(f"Pixel size: {px_w} x {px_h} CRS units")
+    print(f"Extent: {extent_x:.2f} x {extent_y:.2f} km = {extent_x * extent_y:,.0f} km2")
+    print(f"Block size at {BLOCK_GRID}x{BLOCK_GRID}: {extent_x / BLOCK_GRID:.2f} x {extent_y / BLOCK_GRID:.2f} km")
+    print(f"Patch size at {PATCH_SIZE} px: {PATCH_SIZE * px_w / 1000.0:.2f} km")
+
+    if min(extent_x, extent_y) / BLOCK_GRID < PATCH_SIZE * px_w / 1000.0:
+        print("Warning: block is smaller than one patch before buffering")
+
+
+def find_problems(path: str, ref: dict, expected_bands: int):
+    d = describe(path)
+    problems = []
+
+    if d["crs"] != ref["crs"]:
+        problems.append(f"CRS {d['crs']} instead of {ref['crs']}")
+
+    if d["shape"] != ref["shape"]:
+        problems.append(f"shape {d['shape']} instead of {ref['shape']}")
+
+    drift = max(abs(a - b) for a, b in zip(d["transform"], ref["transform"]))
+    if drift > TRANSFORM_TOL:
+        problems.append(f"transform drift {drift:.3e} above {TRANSFORM_TOL:.0e}")
+
+    if d["count"] != expected_bands:
+        problems.append(f"{d['count']} bands instead of {expected_bands}")
+
+    if len(set(d["dtypes"])) > 1:
+        problems.append(f"mixed band dtypes {d['dtypes']}")
+
+    return d, problems
+
+
+def check_family(family: str, pattern: str, expected_files: int, expected_bands: int, ref: dict):
+    paths = sorted(glob.glob(pattern))
+    failures = []
+
+    print(f"Family {family}: {len(paths)} files found, {expected_files} expected")
+
+    if not paths:
+        return [f"{family}: no files matched {pattern}"], 0
+
+    if len(paths) != expected_files:
+        failures.append(f"{family}: {len(paths)} files instead of {expected_files}")
+        print(f"Failed {family}: wrong file count")
+
+    for path in paths:
+        d, problems = find_problems(path, ref, expected_bands)
+        name = os.path.basename(path)
+        if problems:
+            failures.append(f"{name}: {'; '.join(problems)}")
+            print(f"Failed {name}: {'; '.join(problems)}")
+        else:
+            bands = ",".join(x for x in d["descriptions"] if x) or "unnamed"
+            print(f"Passed {name}: {d['count']} bands [{bands}], dtype {d['dtypes'][0]}, nodata {d['nodata']}")
+
+    return failures, len(paths)
 
 
 def main():
     if not os.path.exists(REFERENCE_RASTER):
-        sys.exit(f"FATAL: reference raster not found: {REFERENCE_RASTER}")
+        raise SystemExit(f"Missing reference raster {REFERENCE_RASTER}")
 
     ref = describe(REFERENCE_RASTER)
-    print("REFERENCE GRID")
-    print(f"File: {REFERENCE_RASTER}")
-    print(f"CRS: {ref['crs']}")
-    print(f"Shape: {ref['shape'][0]} rows x {ref['shape'][1]} cols "
-          f"= {ref['shape'][0] * ref['shape'][1]:,} px")
-    print(f"Transform: {ref['transform']}")
+    print_reference(ref)
 
-    px_w = abs(ref["transform"][0])
-    px_h = abs(ref["transform"][4])
-    print(f"Pixel size: {px_w} x {px_h} (CRS units)")
-    extent_x_km = ref["shape"][1] * px_w / 1000.0
-    extent_y_km = ref["shape"][0] * px_h / 1000.0
-    print(f"Extent: {extent_x_km:.2f} km x {extent_y_km:.2f} km "
-          f"= {extent_x_km * extent_y_km:,.0f} km^2 (bounding box)")
-    print("Compare the extent above against the Roadmap's '~2 km x 2 km'")
-    print("Block claim. With a 15x15 grid, block size will be:")
-    print(f"{extent_x_km / 15:.2f} km x {extent_y_km / 15:.2f} km")
-    print("A 256 px patch is 2.56 km. If block size < 2.56 km + buffer,")
-    print("Task 3.3 will produce ZERO patches.")
+    failures, total = [], 0
+    for family, (pattern, n_files, n_bands) in RASTER_FAMILIES.items():
+        family_failures, n = check_family(family, pattern, n_files, n_bands, ref)
+        failures.extend(family_failures)
+        total += n
 
-    failures = []
-    for family, pattern in RASTER_FAMILIES.items():
-        paths = sorted(glob.glob(pattern))
-        print(f"FAMILY: {family} pattern={pattern} files={len(paths)}")
-        if not paths:
-            print("WARNING: no files matched. Check the path.")
-            failures.append(f"{family}: no files matched '{pattern}'")
-            continue
-
-        for p in paths:
-            d = describe(p)
-            problems = []
-            if d["crs"] != ref["crs"]:
-                problems.append(f"CRS {d['crs']} != {ref['crs']}")
-            if d["shape"] != ref["shape"]:
-                problems.append(f"shape {d['shape']} != {ref['shape']}")
-            tdiff = max(abs(a - b) for a, b in zip(d["transform"], ref["transform"]))
-            if tdiff > TRANSFORM_TOL:
-                problems.append(f"transform drift {tdiff:.3e} > {TRANSFORM_TOL:.0e}")
-
-            if problems:
-                print(f"  FAIL {os.path.basename(p)}")
-                for pr in problems:
-                    print(f"       - {pr}")
-                failures.append(f"{os.path.basename(p)}: {'; '.join(problems)}")
-            else:
-                print(f"Ok   {os.path.basename(p)}  "
-                      f"Count={d['count']} dtype={d['dtypes'][0]} nodata={d['nodata']}")
+    print(f"Audited {total} rasters")
 
     if failures:
-        print(f"RESULT: FAIL -- {len(failures)} problem(s).")
+        print(f"Result: FAIL, {len(failures)} problems")
         for f in failures:
-            print(f"- {f}")
-        print("DO NOT PROCEED TO TASK 3.1. Patch windows are only transferable")
+            print(f)
         sys.exit(1)
-    else:
-        print("RESULT: PASS -- all rasters share the reference grid.")
-        print("Safe to proceed to split_blocks.py (Task 3.1).")
+
+    print("Result: PASS, all rasters share the reference grid")
 
 
 if __name__ == "__main__":

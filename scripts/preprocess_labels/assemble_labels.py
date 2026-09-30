@@ -9,7 +9,7 @@ WATER_THRESH = 0.1 # MNDWI
 SAR_THRESH = -6.0 # VV dB
 
 DIRS = {
-    "S1_FUSED_DIR": "../../data/sentinel1_fused",
+    "S1_FUSED_DIR": "../../data/sentinel1_stacked",
     "S2_REFERENCE_DIR": "../../data/sentinel2_processed",
     "OPEN_BUILDINGS_DIR": "../../data/open_buildings_classified",
     "OSM_ROADS_DIR": "../../data/openstreetmap",
@@ -20,8 +20,8 @@ def assemble_labels(**kwargs) -> None:
     os.makedirs(kwargs["OUTPUT_DIR"], exist_ok=True)
 
     for year in YEARS:
-        with rasterio.open(os.path.join(kwargs["S1_FUSED_DIR"], f"S1_fused_{year}_12.tif")) as src:
-                    vv = src.read(1)    # dB
+        with rasterio.open(os.path.join(kwargs["S1_FUSED_DIR"], f"S1_stacked_{year}_12.tif")) as src:
+            vv = src.read(1)    # dB
 
         with rasterio.open(os.path.join(kwargs["S2_REFERENCE_DIR"], f"S2_{year}_12_indices.tif")) as src:
             ndvi = src.read(1)
@@ -35,7 +35,7 @@ def assemble_labels(**kwargs) -> None:
             road_mask = src.read(1)        # 0/1, static
 
         # Mask outside Hanoi ROI or cloud masked
-        invalid = np.isnan(ndvi) | np.isnan(mndwi) 
+        invalid = np.isnan(ndvi) | np.isnan(mndwi) | np.isnan(vv)
 
         # Handle individual masks
         building_mask = building_class > 0

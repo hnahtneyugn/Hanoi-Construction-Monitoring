@@ -1,8 +1,8 @@
 import os
 import numpy as np
 import rasterio
-from rasterio.windows import Window, bounds as window_bounds
 import geopandas as gpd
+from rasterio.windows import Window, bounds as window_bounds
 from shapely.geometry import box as shapely_box
 
 REFERENCE_RASTER = "../../data/final_labels/label_2023.tif"
@@ -26,61 +26,71 @@ HIGHRISE_CLASS = 2
 NODATA = 0
 
 SPLITS = ("train", "val", "test")
+SPLIT_FRACTIONS = dict(zip(SPLITS, (FRAC_TRAIN, FRAC_VAL, FRAC_TEST)))
 SPLIT_CODE = {"train": 1, "val": 2, "test": 3}
+
 COLS = ["block_id", "block_row", "block_col", "row_off", "col_off", "height",
         "width", "n_px", "roi_px", "roi_frac", "built_px", "built_frac_of_roi",
         "class2_px", "stratum", "split"]
 
 
-def block_edges(n_blocks, extent_px):
+def block_edges(n_blocks: int, extent_px: int):
     return np.linspace(0, extent_px, n_blocks + 1).astype(int)
 
 
 def block_windows(row_edges, col_edges):
     for bi in range(len(row_edges) - 1):
         for bj in range(len(col_edges) - 1):
-            r0, r1 = row_edges[bi], row_edges[bi + 1]
-            c0, c1 = col_edges[bj], col_edges[bj + 1]
-            yield bi, bj, r0, r1, c0, c1
+            yield bi, bj, row_edges[bi], row_edges[bi + 1], col_edges[bj], col_edges[bj + 1]
 
 
-def split_quota(n):
+def split_quota(n: int):
     raw = np.array([FRAC_TRAIN, FRAC_VAL, FRAC_TEST]) * n
-    base = np.floor(raw).astype(int)
-    while base.sum() < n:
-        base[np.argmax(raw - base)] += 1
-    return dict(zip(SPLITS, base.astype(int).tolist()))
+    counts = np.floor(raw).astype(int)
+
+    # Hand out the leftover blocks to whichever split was rounded down hardest
+    while counts.sum() < n:
+        counts[np.argmax(raw - counts)] += 1
+
+    return dict(zip(SPLITS, counts.tolist()))
 
 
-def scan_labels(shape, row_edges, col_edges, n_blocks):
+def scan_labels(shape, row_edges, col_edges):
     roi = np.zeros(shape, dtype=bool)
-    class2_max = np.zeros(n_blocks, dtype=np.int64)
+    class2_max = np.zeros(N_BLOCKS_Y * N_BLOCKS_X, dtype=np.int64)
     built = None
-    print("Scanning December labels")
+
+    print("Scanning December labels...")
+
     for path in LABEL_RASTERS:
         with rasterio.open(path) as src:
             lab = src.read(LABEL_BAND)
+
         valid = lab != NODATA
         roi |= valid
-        c2 = lab == HIGHRISE_CLASS
-        per_block = np.array([int(c2[r0:r1, c0:c1].sum())
+        built = np.isin(lab, BUILT_CLASSES)
+
+        highrise = lab == HIGHRISE_CLASS
+        per_block = np.array([int(highrise[r0:r1, c0:c1].sum())
                               for _, _, r0, r1, c0, c1 in block_windows(row_edges, col_edges)])
         class2_max = np.maximum(class2_max, per_block)
-        built = np.isin(lab, BUILT_CLASSES)
-        name = os.path.basename(path)
-        print(f"{name}: {valid.mean() * 100:.2f}% valid, class 2 {int(c2.sum()):,} px")
+
+        print(f"{os.path.basename(path)}: {valid.mean() * 100:.2f}% valid, class 2 {int(highrise.sum()):,} px")
+
     return roi, class2_max, built
 
 
 def build_records(roi, built, class2_max, row_edges, col_edges):
     records = []
+
     for bi, bj, r0, r1, c0, c1 in block_windows(row_edges, col_edges):
-        bid = bi * N_BLOCKS_X + bj
+        block_id = bi * N_BLOCKS_X + bj
         n_px = (r1 - r0) * (c1 - c0)
         roi_px = int(roi[r0:r1, c0:c1].sum())
         built_px = int(built[r0:r1, c0:c1].sum())
+
         records.append({
-            "block_id": bid,
+            "block_id": block_id,
             "block_row": bi,
             "block_col": bj,
             "row_off": int(r0),
@@ -91,86 +101,90 @@ def build_records(roi, built, class2_max, row_edges, col_edges):
             "roi_px": roi_px,
             "roi_frac": roi_px / n_px,
             "built_px": built_px,
-            "built_frac_of_roi": (built_px / roi_px) if roi_px else 0.0,
-            "class2_px": int(class2_max[bid]),
+            "built_frac_of_roi": built_px / roi_px if roi_px else 0.0,
+            "class2_px": int(class2_max[block_id]),
         })
+
     return records
 
 
-def assign_strata(retained, key):
+def assign_strata(retained: list, key: str):
     if not STRATIFY or len(retained) < N_STRATA * 4:
         if STRATIFY:
             print("Too few blocks to stratify, using plain random assignment")
         for r in retained:
             r["stratum"] = 0
         return
-    vals = np.array([r[key] for r in retained], dtype=float)
-    strata = np.empty(len(retained), dtype=int)
-    for rank, idx in enumerate(np.argsort(vals, kind="stable")):
-        strata[idx] = min(rank * N_STRATA // len(retained), N_STRATA - 1)
-    for r, s in zip(retained, strata):
-        r["stratum"] = int(s)
-    prec = 0 if key == "class2_px" else 4
+
+    values = np.array([r[key] for r in retained], dtype=float)
+    order = np.argsort(values, kind="stable")
+
+    for rank, idx in enumerate(order):
+        retained[idx]["stratum"] = min(rank * N_STRATA // len(retained), N_STRATA - 1)
+
+    decimals = 0 if key == "class2_px" else 4
     print(f"Strata by {key}")
+
     for s in range(N_STRATA):
-        v = vals[strata == s]
-        print(f"Stratum {s}: n={len(v)}, range [{v.min():.{prec}f}, {v.max():.{prec}f}]")
+        in_stratum = values[[r["stratum"] == s for r in retained]]
+        print(f"Stratum {s}: {len(in_stratum)} blocks, range {in_stratum.min():.{decimals}f} to {in_stratum.max():.{decimals}f}")
 
 
-def assign_splits(retained, key, rng):
+def assign_splits(retained: list, key: str, rng):
     quota = {}
     for s in sorted({r["stratum"] for r in retained}):
-        quota[s] = split_quota(len([r for r in retained if r["stratum"] == s]))
+        quota[s] = split_quota(sum(1 for r in retained if r["stratum"] == s))
+
     if not BALANCE_MASS:
         for s, q in quota.items():
             group = [r for r in retained if r["stratum"] == s]
             labels = [sp for sp in SPLITS for _ in range(q[sp])]
-            for pos, gi in enumerate(rng.permutation(len(group))):
-                group[gi]["split"] = labels[pos]
+            for position, i in enumerate(rng.permutation(len(group))):
+                group[i]["split"] = labels[position]
         print("Allocation: random within stratum")
         return
-    total = float(sum(r[key] for r in retained)) or 1.0
-    target = dict(zip(SPLITS, (FRAC_TRAIN, FRAC_VAL, FRAC_TEST)))
+
+    total_mass = float(sum(r[key] for r in retained)) or 1.0
     given = {sp: 0.0 for sp in SPLITS}
+
+    # Heaviest blocks first, so the biggest imbalances are placed while every
+    # split still has room. Jitter only breaks ties between equal blocks.
     jitter = rng.random(len(retained))
     order = sorted(range(len(retained)), key=lambda i: (-retained[i][key], jitter[i]))
+
     for i in order:
-        r = retained[i]
-        avail = [sp for sp in SPLITS if quota[r["stratum"]][sp] > 0]
-        pick = max(avail, key=lambda sp: target[sp] * total - given[sp])
-        r["split"] = pick
-        given[pick] += float(r[key])
-        quota[r["stratum"]][pick] -= 1
+        record = retained[i]
+        available = [sp for sp in SPLITS if quota[record["stratum"]][sp] > 0]
+        chosen = max(available, key=lambda sp: SPLIT_FRACTIONS[sp] * total_mass - given[sp])
+        record["split"] = chosen
+        given[chosen] += float(record[key])
+        quota[record["stratum"]][chosen] -= 1
 
     print(f"Allocation: greedy mass-balanced on {key}, block counts fixed per stratum")
 
 
-def report(retained):
+def report(retained: list):
     total_roi = sum(r["roi_px"] for r in retained)
-    total_c2 = sum(r["class2_px"] for r in retained) or 1
-
-    print("Assignment")
-    print(f"{'split':<7}{'blocks':>7}{'block%':>8}{'roi px':>14}{'area%':>7}{'class2 px':>11}{'class2%':>9}")
+    total_class2 = sum(r["class2_px"] for r in retained) or 1
 
     for sp in SPLITS:
-        sel = [r for r in retained if r["split"] == sp]
-        px = sum(r["roi_px"] for r in sel)
-        c2 = sum(r["class2_px"] for r in sel)
-        bpct = len(sel) / len(retained) * 100
-        print(f"{sp:<7}{len(sel):>7}{bpct:>7.1f}%{px:>14,}{px / total_roi * 100:>6.1f}%{c2:>11,}{c2 / total_c2 * 100:>8.1f}%")
+        selected = [r for r in retained if r["split"] == sp]
+        roi_px = sum(r["roi_px"] for r in selected)
+        class2_px = sum(r["class2_px"] for r in selected)
+        built = np.array([r["built_frac_of_roi"] for r in selected])
 
-    print("Built-up fraction by split")
+        print(f"{sp}: {len(selected)} blocks ({len(selected) / len(retained) * 100:.1f}%), "
+              f"{roi_px:,} roi px ({roi_px / total_roi * 100:.1f}%), "
+              f"{class2_px:,} class 2 px ({class2_px / total_class2 * 100:.1f}%)")
+        print(f"{sp} built-up fraction: mean {built.mean():.4f}, median {np.median(built):.4f}, "
+              f"min {built.min():.4f}, max {built.max():.4f}")
 
-    for sp in SPLITS:
-        v = np.array([r["built_frac_of_roi"] for r in retained if r["split"] == sp])
-        print(f"{sp:<6} n={len(v)}, mean={v.mean():.4f}, median={np.median(v):.4f}, min={v.min():.4f}, max={v.max():.4f}")
 
-
-def write_csv(records):
+def write_csv(records: list):
     path = os.path.join(OUT_DIR, "block_splits.csv")
     header = (f"# seed={SEED} grid={N_BLOCKS_Y}x{N_BLOCKS_X} stratify_on={STRATIFY_ON} "
               f"strata={N_STRATA} balance_mass={BALANCE_MASS} min_roi_frac={MIN_BLOCK_VALID_FRAC}")
-    
+
     with open(path, "w") as f:
         f.write(header + "\n")
         f.write(",".join(COLS) + "\n")
@@ -180,12 +194,14 @@ def write_csv(records):
     print(f"Wrote {path}")
 
 
-def write_raster(records, shape, profile):
+def write_raster(records: list, shape, profile: dict):
     grid = np.zeros(shape, dtype=np.uint8)
+
     for r in records:
         if r["split"] != "dropped":
             grid[r["row_off"]:r["row_off"] + r["height"],
                  r["col_off"]:r["col_off"] + r["width"]] = SPLIT_CODE[r["split"]]
+
     profile.update(count=1, dtype="uint8", nodata=0, compress="lzw")
     path = os.path.join(OUT_DIR, "block_grid.tif")
 
@@ -196,15 +212,17 @@ def write_raster(records, shape, profile):
     print(f"Wrote {path} (0=dropped 1=train 2=val 3=test)")
 
 
-def write_geojson(records, transform, crs):
-    geoms, attrs = [], []
+def write_geojson(records: list, transform, crs):
+    geometries, attributes = [], []
+
     for r in records:
-        win = Window(r["col_off"], r["row_off"], r["width"], r["height"])
-        geoms.append(shapely_box(*window_bounds(win, transform)))
-        attrs.append({c: r[c] for c in COLS})
+        window = Window(r["col_off"], r["row_off"], r["width"], r["height"])
+        geometries.append(shapely_box(*window_bounds(window, transform)))
+        attributes.append({c: r[c] for c in COLS})
+
     path = os.path.join(OUT_DIR, "block_splits.geojson")
-    gpd.GeoDataFrame(attrs, geometry=geoms, crs=crs).to_file(path, driver="GeoJSON")
-    
+    gpd.GeoDataFrame(attributes, geometry=geometries, crs=crs).to_file(path, driver="GeoJSON")
+
     print(f"Wrote {path}")
 
 
@@ -215,31 +233,33 @@ def main():
     with rasterio.open(REFERENCE_RASTER) as src:
         shape = (src.height, src.width)
         transform, crs, profile = src.transform, src.crs, src.profile.copy()
+
     height, width = shape
     px_m = abs(transform[0])
-
     row_edges = block_edges(N_BLOCKS_Y, height)
     col_edges = block_edges(N_BLOCKS_X, width)
-    n_blocks = N_BLOCKS_Y * N_BLOCKS_X
-    bh = int(np.median(np.diff(row_edges)))
-    bw = int(np.median(np.diff(col_edges)))
+    block_h = int(np.median(np.diff(row_edges)))
+    block_w = int(np.median(np.diff(col_edges)))
 
-    print(f"Grid: {height} x {width} px @ {px_m} m")
+    print(f"Grid: {height} x {width} px at {px_m} m")
     print(f"Extent: {width * px_m / 1000:.2f} x {height * px_m / 1000:.2f} km")
-    print(f"Blocks: {N_BLOCKS_Y} x {N_BLOCKS_X} = {n_blocks}, ~{bh} x {bw} px = {bh * px_m / 1000:.2f} x {bw * px_m / 1000:.2f} km")
-    print(f"Seed: {SEED}, stratify: {STRATIFY} on {STRATIFY_ON}, strata: {N_STRATA}")
+    print(f"Blocks: {N_BLOCKS_Y} x {N_BLOCKS_X} = {N_BLOCKS_Y * N_BLOCKS_X}, "
+          f"{block_h} x {block_w} px = {block_h * px_m / 1000:.2f} x {block_w * px_m / 1000:.2f} km")
+    print(f"Seed {SEED}, stratify {STRATIFY} on {STRATIFY_ON}, {N_STRATA} strata")
 
-    roi, class2_max, built = scan_labels(shape, row_edges, col_edges, n_blocks)
+    roi, class2_max, built = scan_labels(shape, row_edges, col_edges)
     print(f"Union: {roi.mean() * 100:.2f}% in ROI ({int(roi.sum()):,} px)")
-    print(f"Blocks containing class 2 in any year: {int((class2_max > 0).sum())} / {n_blocks}")
+    print(f"Blocks containing class 2 in any year: {int((class2_max > 0).sum())} / {N_BLOCKS_Y * N_BLOCKS_X}")
 
     records = build_records(roi, built, class2_max, row_edges, col_edges)
     retained = [r for r in records if r["roi_frac"] >= MIN_BLOCK_VALID_FRAC]
+
     for r in records:
         if r["roi_frac"] < MIN_BLOCK_VALID_FRAC:
             r["split"] = "dropped"
             r["stratum"] = -1
-    print(f"Retained: {len(retained)} / {len(records)} blocks, dropped {len(records) - len(retained)}")
+
+    print(f"Retained {len(retained)} of {len(records)} blocks, dropped {len(records) - len(retained)}")
 
     if len(retained) < 30:
         print("Warning: few retained blocks, test metrics will be high-variance")

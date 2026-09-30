@@ -1,0 +1,91 @@
+paths:
+  root: ../../data
+  s1_dir: sentinel1_stacked
+  s2_dir: sentinel2_processed
+  label_dir: final_labels
+  phase3_dir: phase3
+  patches_csv: phase3/patches.csv
+  validity_csv: phase3/patch_month_validity.csv
+  label_stats_csv: phase3/patch_label_stats.csv
+  norm_stats: phase3/norm_stats.json
+  out_dir: ../../runs
+
+filenames:
+  s1: S1_stacked_{year}_{month:02d}.tif
+  s2: S2_{year}_{month:02d}_indices.tif
+  label: label_{year}.tif
+
+data:
+  patch_size: 128
+  n_classes: 6
+  label_ignore_index: 255
+  s1_bands: [VV_asc, VH_asc, VV_desc, VH_desc]
+  s2_bands: [NDVI, MNDWI, NDBI, ENDISI]
+  supervised_years: [2018, 2019, 2020, 2021, 2022, 2023]
+  label_month: 12
+  unlabelled_years: [2018, 2019, 2020, 2021, 2022, 2023]
+  max_invalid_frac: 0.30
+  change_from_classes: [1, 2]
+  demolition: ignore
+  unlabelled_pairing: random_any
+  unlabelled_min_month_gap: 1
+
+sampling:
+  weight_field: class2_frac
+  weight_secondary: built_frac
+  weight_secondary_scale: 0.25
+  base_probability: 0.05
+  samples_per_epoch: 4000
+  unlabelled_samples_per_epoch: 4000
+
+augment:
+  rot90: true
+  hflip: true
+  vflip: true
+
+model:
+  architecture: siamese
+  modalities: [s1, s2]
+  encoder: unet
+  widths: [32, 64, 128, 256]
+  decoder_width: 32
+  semantic_heads: [s1, s2, fused]
+  change_decoder: true
+  change_skip_merge: subtract
+
+loss:
+  power: 2.0
+  w_semantic: 1.0
+  w_change: 1.0
+  lambda_consistency: 0.01
+  class_weights: none
+  class_weight_floor: 0.01
+  present_classes_only: true
+  stream_head_weight: 0.0
+
+train:
+  seed: 0
+  epochs: 100
+  batch_size: 8
+  unlabelled_batch_size: 8
+  optimizer: adamw
+  lr: 0.00005
+  weight_decay: 0.01
+  amp: true
+  num_workers: 4
+  early_stopping_metric: miou
+  early_stopping_patience: 10
+  grad_clip: 1.0
+  log_every: 50
+
+viz:
+  enabled: true
+  every_n_epochs: 5
+  n_samples: 6
+  on_best_only: false
+  confusion_matrix: true
+  history_plot: true
+
+acf:
+  years: [2018, 2019, 2020, 2021, 2022, 2023]
+  max_lag: null
