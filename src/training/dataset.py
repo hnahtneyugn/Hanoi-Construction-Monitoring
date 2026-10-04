@@ -1,3 +1,4 @@
+import os
 import json
 import random
 import numpy as np
@@ -17,8 +18,16 @@ class RasterCache:
     def __init__(self, limit=64):
         self.limit = limit
         self.handles = {}
+        self.pid = os.getpid()
+
+    def reset_if_forked(self):
+        pid = os.getpid()
+        if pid != self.pid:
+            self.handles = {}
+            self.pid = pid
 
     def get(self, path):
+        self.reset_if_forked()
         path = str(path)
         if path not in self.handles:
             if len(self.handles) >= self.limit:
@@ -192,6 +201,16 @@ def apply_augmentation(tensors, cfg, rng):
     if cfg["augment"]["vflip"] and rng.random() < 0.5:
         tensors = [np.flip(t, axis=-2).copy() for t in tensors]
     return tensors
+
+def worker_init(worker_id):
+    info = torch.utils.data.get_worker_info()
+    if info is None:
+        return
+    seed = info.seed % (2 ** 32)
+    np.random.seed(seed)
+    random.seed(seed)
+    if hasattr(info.dataset, "rng"):
+        info.dataset.rng = random.Random(seed)
 
 
 class LabelledPairDataset(Dataset):

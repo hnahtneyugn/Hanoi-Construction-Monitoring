@@ -9,9 +9,9 @@ import torch
 from pathlib import Path
 from torch.utils.data import DataLoader, WeightedRandomSampler
 
-from models import build_model
+from src.models import build_model
 from src.training.config import load_config, resolve_paths
-from src.training.dataset import LabelledPairDataset, PatchIndex, UnlabelledPairDataset, assert_train_only
+from src.training.dataset import LabelledPairDataset, PatchIndex, UnlabelledPairDataset, assert_train_only, worker_init
 from src.training.losses import ChangeLoss, ConsistencyLoss, SemanticLoss, both_valid_mask, compute_class_weights
 from src.training.metrics import ChangeMeter, SemanticMeter
 from src.utils.plot_history import plot_run, read_history
@@ -57,6 +57,7 @@ def build_loaders(cfg, index):
         num_workers=tcfg["num_workers"],
         drop_last=True,
         pin_memory=True,
+        worker_init_fn=worker_init
     )
     val_set = LabelledPairDataset(cfg, index, "val", augment=False)
     val_loader = DataLoader(
@@ -65,6 +66,7 @@ def build_loaders(cfg, index):
         shuffle=False,
         num_workers=tcfg["num_workers"],
         pin_memory=True,
+        worker_init_fn=worker_init
     )
     unlabelled_loader = None
     if cfg["loss"]["lambda_consistency"] > 0:
@@ -79,6 +81,7 @@ def build_loaders(cfg, index):
             num_workers=tcfg["num_workers"],
             drop_last=True,
             pin_memory=True,
+            worker_init_fn=worker_init
         )
     return train_loader, val_loader, unlabelled_loader
 
@@ -207,7 +210,7 @@ def main():
         "consistency": ConsistencyLoss(cfg).to(device),
     }
     optimiser = build_optimiser(model, cfg)
-    scaler = torch.cuda.amp.GradScaler(enabled=cfg["train"]["amp"] and device.type == "cuda")
+    scaler = torch.amp.GradScaler(device=device.type, enabled=cfg["train"]["amp"])
     head = primary_semantic_head(cfg)
     lam = cfg["loss"]["lambda_consistency"]
     metric_key = cfg["train"]["early_stopping_metric"]
@@ -232,7 +235,7 @@ def main():
         for step, batch in enumerate(train_loader):
             batch = move(batch, device)
             optimiser.zero_grad(set_to_none=True)
-            with torch.cuda.amp.autocast(enabled=scaler.is_enabled()):
+            with torch.amp.autocast(device_type=device.type, enabled=scaler.is_enabled()):
                 loss, _, parts = supervised_step(model, batch, criteria, cfg)
                 cons_value = 0.0
                 if unlabelled_iter is not None:
