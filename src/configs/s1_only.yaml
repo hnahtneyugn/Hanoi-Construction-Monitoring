@@ -1,0 +1,8 @@
+inherit: base.yaml
+name: s1_only
+model:
+  modalities: [s1]
+  semantic_heads: [s1]
+  change_decoder: true
+loss:
+  lambda_consistency: 0.0

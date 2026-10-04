@@ -18,21 +18,18 @@ class SiameseDualTask(nn.Module):
         self.n_classes = cfg["data"]["n_classes"]
         width = mcfg["decoder_width"]
 
-        self.encoders = nn.ModuleDict()
-        for modality in self.modalities:
-            self.encoders[modality] = build_encoder(in_channels[modality], cfg)
-
+        self.modality_heads = [h for h in self.semantic_heads if h != "fused"]
         self.semantic_decoders = nn.ModuleDict()
-        for head in self.semantic_heads:
-            if head == "fused":
-                skips = [
-                    sum(self._skips(m)[i] for m in self.modalities) for i in range(self._depth())
-                ]
-                bottleneck = sum(self._bottleneck(m) for m in self.modalities)
-            else:
-                skips = self._skips(head)
-                bottleneck = self._bottleneck(head)
-            self.semantic_decoders[head] = UNetDecoder(skips, bottleneck, self.n_classes, width)
+        self.semantic_outputs = nn.ModuleDict()
+        for modality in self.modality_heads:
+            self.semantic_decoders[modality] = UNetDecoder(
+                self._skips(modality), self._bottleneck(modality), None
+            )
+            self.semantic_outputs[modality] = nn.Conv2d(width, self.n_classes, 1)
+        if "fused" in self.semantic_heads:
+            self.semantic_outputs["fused"] = nn.Conv2d(
+                width * len(self.modality_heads), self.n_classes, 1
+            )
 
         if self.use_change:
             factor = 2 if self.merge == "concat" else 1
@@ -40,7 +37,7 @@ class SiameseDualTask(nn.Module):
             for modality in self.modalities:
                 skips = [factor * c for c in self._skips(modality)]
                 bottleneck = factor * self._bottleneck(modality)
-                self.change_decoders[modality] = UNetDecoder(skips, bottleneck, width, width)
+                self.change_decoders[modality] = UNetDecoder(skips, bottleneck, None)
             self.change_head = nn.Conv2d(width * len(self.modalities), 1, 1)
 
     def _channels(self, modality):
@@ -52,19 +49,8 @@ class SiameseDualTask(nn.Module):
     def _bottleneck(self, modality):
         return self._channels(modality)[-1]
 
-    def _depth(self):
-        return len(self._skips(self.modalities[0]))
-
     def _encode(self, batch, tag):
         return {m: self.encoders[m](batch[f"{m}_{tag}"]) for m in self.modalities}
-
-    def _concat(self, feats):
-        skips = [
-            torch.cat([feats[m][0][i] for m in self.modalities], dim=1)
-            for i in range(self._depth())
-        ]
-        bottleneck = torch.cat([feats[m][1] for m in self.modalities], dim=1)
-        return skips, bottleneck
 
     def _merge_time(self, a, b):
         if self.merge == "subtract":
@@ -81,14 +67,18 @@ class SiameseDualTask(nn.Module):
         feats_t2 = self._encode(batch, "t2")
         out = {}
 
-        for head in self.semantic_heads:
-            decoder = self.semantic_decoders[head]
-            for tag, feats in (("t1", feats_t1), ("t2", feats_t2)):
-                if head == "fused":
-                    skips, bottleneck = self._concat(feats)
-                else:
-                    skips, bottleneck = feats[head]
-                out[f"sem_{head}_{tag}"] = decoder(skips, bottleneck, out_size)
+        for tag, feats in (("t1", feats_t1), ("t2", feats_t2)):
+            semantic_features = {}
+            for modality in self.modality_heads:
+                skips, bottleneck = feats[modality]
+                feature = self.semantic_decoders[modality](skips, bottleneck, out_size)
+                semantic_features[modality] = feature
+                out[f"sem_{modality}_{tag}"] = self.semantic_outputs[modality](feature)
+            if "fused" in self.semantic_heads:
+                merged = torch.cat(
+                    [semantic_features[m] for m in self.modality_heads], dim=1
+                )
+                out[f"sem_fused_{tag}"] = self.semantic_outputs["fused"](merged)
 
         if self.use_change:
             features = []

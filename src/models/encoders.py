@@ -27,8 +27,8 @@ class UNetEncoder(nn.Module):
             self.stages.append(ConvBlock(prev, w))
             prev = w
         self.pool = nn.MaxPool2d(2)
-        self.bottleneck = ConvBlock(prev, prev * 2)
-        self.out_channels = self.widths + [prev * 2]
+        self.bottleneck = ConvBlock(prev, prev)
+        self.out_channels = self.widths + [prev]
 
     def forward(self, x):
         skips = []

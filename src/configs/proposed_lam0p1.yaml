@@ -1,0 +1,8 @@
+inherit: base.yaml
+name: proposed_lam0p1
+model:
+  modalities: [s1, s2]
+  semantic_heads: [s1, s2, fused]
+  change_decoder: true
+loss:
+  lambda_consistency: 0.1

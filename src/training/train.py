@@ -106,17 +106,15 @@ def semantic_class_counts(cfg, index):
 
 def supervised_step(model, batch, criteria, cfg):
     out = model(batch)
+
     sem_loss = torch.zeros((), device=batch["sem_t1"].device)
-    n_heads = 0
     for head in cfg["model"]["semantic_heads"]:
         for tag in ("t1", "t2"):
             key = f"sem_{head}_{tag}"
             if key not in out:
                 continue
             sem_loss = sem_loss + criteria["semantic"](out[key], batch[f"sem_{tag}"])
-            n_heads += 1
-    if n_heads:
-        sem_loss = sem_loss / n_heads
+
     change_loss = torch.zeros((), device=sem_loss.device)
     if "change" in out:
         change_loss = criteria["change"](out["change"], batch["change"])
@@ -133,7 +131,6 @@ def supervised_step(model, batch, criteria, cfg):
 def consistency_step(model, batch, criteria, cfg):
     out = model(batch)
     loss = torch.zeros((), device=batch["s1_t1"].device)
-    n = 0
     for tag in ("t1", "t2"):
         key_s1 = f"sem_s1_{tag}"
         key_s2 = f"sem_s2_{tag}"
@@ -141,8 +138,7 @@ def consistency_step(model, batch, criteria, cfg):
             continue
         mask = both_valid_mask(batch[f"s1_{tag}"], batch[f"s2_{tag}"])
         loss = loss + criteria["consistency"](out[key_s1], out[key_s2], mask)
-        n += 1
-    return loss / n if n else loss
+    return loss
 
 
 @torch.no_grad()
@@ -198,6 +194,7 @@ def main():
         json.dump({k: str(v) for k, v in cfg.items()}, f, indent=2)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.backends.cudnn.benchmark = True
     index = PatchIndex(cfg)
     train_loader, val_loader, unlabelled_loader = build_loaders(cfg, index)
     print(f"samples_train={len(train_loader.dataset.samples)}_val={len(val_loader.dataset.samples)}")
