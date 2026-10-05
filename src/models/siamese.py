@@ -18,6 +18,10 @@ class SiameseDualTask(nn.Module):
         self.n_classes = cfg["data"]["n_classes"]
         width = mcfg["decoder_width"]
 
+        self.encoders = nn.ModuleDict()
+        for modality in self.modalities:
+            self.encoders[modality] = build_encoder(in_channels[modality], cfg)
+
         self.modality_heads = [h for h in self.semantic_heads if h != "fused"]
         self.semantic_decoders = nn.ModuleDict()
         self.semantic_outputs = nn.ModuleDict()
