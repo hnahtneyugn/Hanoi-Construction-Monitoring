@@ -1,21 +1,3 @@
-"""
-Chapter 5 figures, from metrics.json files and CSVs already on disk.
-
-CPU only. No GPU, no checkpoints needed for the first five figures.
-
-Two arm comparisons use a validated colour blind safe pair plus line style, so
-they survive greyscale printing. Class wise comparisons are faceted into small
-multiples rather than six colours in one axes, because six mutually adjacent
-land cover categories cannot be made colour blind separable; that was tested
-against six candidate palettes and all of them fail.
-
-Bare land is #B07A1E rather than the original #CCB373, which had 1.99 to 1
-contrast against white paper and was close to invisible in print.
-
-Missing inputs are skipped with a message rather than failing the run. Edit
-RUN_MAP to match the real run directory names before the first use.
-"""
-
 import argparse
 import json
 import os

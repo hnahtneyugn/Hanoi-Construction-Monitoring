@@ -1,23 +1,3 @@
-"""
-Connected component size distribution of new construction, per year transition.
-
-Runs on the new construction mask, never on the total built mask. Components of
-the total built mask merge Hanoi's continuous fabric into a few enormous blobs,
-which is the same failure that ended the footprint based classification in
-Phase 2. New construction is spatially sparse, so component size is a
-meaningful measurement there.
-
-One pixel is exactly 100 m squared at 10 m, which lands on the supervisor's own
-reference numbers: about 100 m squared per component is a private house,
-several thousand is an apartment block.
-
-Produces a full ROI version as the product and a test blocks only version as
-the evidence. Matching distributions show the full ROI trend is not memorised
-training labels.
-
-Writes cluster_bins.csv and cluster_components.csv.
-"""
-
 import argparse
 import os
 

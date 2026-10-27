@@ -1,18 +1,3 @@
-"""
-Sampling frame for independent validation points.
-
-Draws points from test blocks only, stratified into predicted new construction
-and predicted stable unbuilt, thinned to a minimum separation so that no two
-points share the same autocorrelated neighbourhood. The change autocorrelation
-range was measured at 115 m, so the default thinning is 150 m.
-
-The protocol is blind: validation_points.csv carries no prediction, and
-validation_answers.csv is the key. Digitise before opening the key. That
-removes confirmation bias and is worth one sentence in the methodology.
-
-Writes validation_points.csv and validation_answers.csv.
-"""
-
 import argparse
 import os
 

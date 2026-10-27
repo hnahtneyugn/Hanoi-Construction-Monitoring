@@ -1,12 +1,3 @@
-"""
-Object level detection rate for class 1 and class 2, on an existing checkpoint.
-
-Standalone so that train.py and its evaluate() are untouched. No retraining.
-Section 4.14 states a dual reporting rule for class 2, pixel IoU alongside an
-object level detection rate at 50 percent footprint overlap, and this is the
-second half of it.
-"""
-
 import argparse
 import json
 import torch

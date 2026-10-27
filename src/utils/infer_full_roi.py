@@ -1,23 +1,3 @@
-"""
-Full ROI sliding window inference.
-
-Centre crop tiling rather than accumulation. Each output pixel is written once,
-from a window that gave it at least `margin` pixels of context on every side,
-so there are no seams and memory stays flat. Seams matter because the cluster
-size distribution in construction_clusters.py is the statistic most sensitive
-to them: a seam through a cluster either splits one component into two or welds
-two into one.
-
-Output uses the label convention, class values 1 to 6 with 0 for invalid, and
-is named label_YYYY.tif for a single December so that check_label_stability.py
-and construction_clusters.py can be pointed at the prediction directory with no
-code change. A multi month run writes pred_YYYY_MM.tif instead.
-
-Normalisation comes from the existing norm_stats.json through PatchIndex. Do not
-regenerate those statistics: inference must use exactly what the model trained
-with or the years are not comparable, and nothing would error.
-"""
-
 import argparse
 import numpy as np
 import rasterio
