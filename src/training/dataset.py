@@ -51,10 +51,10 @@ class PatchIndex:
         self.label_stats = pd.read_csv(paths["label_stats_csv"], dtype={"patch_id": str})
         with open(paths["norm_stats"]) as f:
             self.norm_stats = json.load(f)
-        self._build_norm_lookups()
-        self._build_lookups()
+        self.build_norm_lookups()
+        self.build_lookups()
 
-    def _build_norm_lookups(self):
+    def build_norm_lookups(self):
         self.band_stats = {}
 
         for modality in MODALITIES:
@@ -72,7 +72,7 @@ class PatchIndex:
                     f"band_order_mismatch_{modality}_file={block['bands']}_config={configured}"
                 )
 
-    def _build_lookups(self):
+    def build_lookups(self):
         max_inv = self.cfg["data"]["max_invalid_frac"]
         v = self.validity.copy()
         if "usable" in v.columns:
@@ -84,6 +84,7 @@ class PatchIndex:
             ok = grp[grp["ok"]]
             self.usable[modality] = set(zip(ok["patch_id"], ok["year"], ok["month"]))
         self.split_of = dict(zip(self.patches["patch_id"], self.patches["split"]))
+        self.block_of = dict(zip(self.patches["patch_id"], self.patches["block_id"]))
         self.window_of = {
             r.patch_id: (int(r.row_off), int(r.col_off), int(r.size))
             for r in self.patches.itertuples()
@@ -91,6 +92,9 @@ class PatchIndex:
         self.stats_of = {
             (r.patch_id, int(r.year)): r for r in self.label_stats.itertuples()
         }
+
+    def blocks_of_split(self, split):
+        return sorted(set(self.patches.loc[self.patches["split"] == split, "block_id"]))
 
     def patch_ids(self, split):
         return list(self.patches.loc[self.patches["split"] == split, "patch_id"])
@@ -222,18 +226,32 @@ class LabelledPairDataset(Dataset):
         self.reader = RasterReader(cfg)
         self.rng = random.Random(cfg["train"]["seed"])
         self.modalities = cfg["model"]["modalities"]
-        self.samples = self._enumerate_samples()
+        self.samples = self.enumerate_samples()
         if not self.samples:
             raise ValueError(f"no_labelled_samples_for_split={split}")
-        self.weights = self._compute_weights()
+        self.weights = self.compute_weights()
         self.epoch_length = epoch_length or len(self.samples)
 
-    def _enumerate_samples(self):
+    def selected_blocks(self):
+        scfg = self.cfg["sampling"]
+        fraction = scfg.get("labelled_block_fraction", 1.0)
+        if self.split != "train" or fraction >= 1.0:
+            return None
+        blocks = self.index.blocks_of_split(self.split)
+        rng = random.Random(scfg.get("label_subset_seed", 0))
+        rng.shuffle(blocks)
+        n = max(1, int(round(fraction * len(blocks))))
+        return set(blocks[:n])
+
+    def enumerate_samples(self):
         cfg = self.cfg
         years = cfg["data"]["supervised_years"]
         month = cfg["data"]["label_month"]
         samples = []
+        blocks = self.selected_blocks()
         for patch_id in self.index.patch_ids(self.split):
+            if blocks is not None and self.index.block_of[patch_id] not in blocks:
+                continue
             usable_years = []
             for year in years:
                 if not self.index.label_ok(patch_id, year):
@@ -245,7 +263,7 @@ class LabelledPairDataset(Dataset):
                 samples.append((patch_id, y1, y2))
         return samples
 
-    def _compute_weights(self):
+    def compute_weights(self):
         cfg = self.cfg["sampling"]
         primary = cfg["weight_field"]
         secondary = cfg["weight_secondary"]
@@ -271,9 +289,9 @@ class LabelledPairDataset(Dataset):
 
     def __getitem__(self, idx):
         patch_id, y1, y2 = self.samples[idx % len(self.samples)]
-        return self._load(patch_id, y1, y2)
+        return self.load(patch_id, y1, y2)
 
-    def _load(self, patch_id, y1, y2):
+    def load(self, patch_id, y1, y2):
         cfg = self.cfg
         month = cfg["data"]["label_month"]
         item = {"patch_id": patch_id, "year_t1": y1, "year_t2": y2}
@@ -310,12 +328,12 @@ class UnlabelledPairDataset(Dataset):
         self.split = split
         self.reader = RasterReader(cfg)
         self.rng = random.Random(cfg["train"]["seed"] + 1)
-        self.pool = self._enumerate_pool()
+        self.pool = self.enumerate_pool()
         if not self.pool:
             raise ValueError("no_unlabelled_months_available")
         self.epoch_length = epoch_length or len(self.pool)
 
-    def _enumerate_pool(self):
+    def enumerate_pool(self):
         cfg = self.cfg
         label_month = cfg["data"]["label_month"]
         pool = {}
@@ -336,7 +354,7 @@ class UnlabelledPairDataset(Dataset):
 
     def __getitem__(self, idx):
         patch_id, months = self.pool[idx % len(self.pool)]
-        m1, m2 = self._pick_pair(months)
+        m1, m2 = self.pick_pair(months)
         item = {"patch_id": patch_id}
         for tag, (year, month) in (("t1", m1), ("t2", m2)):
             item[f"s1_{tag}"] = torch.from_numpy(
@@ -347,7 +365,7 @@ class UnlabelledPairDataset(Dataset):
             )
         return item
 
-    def _pick_pair(self, months):
+    def pick_pair(self, months):
         mode = self.cfg["data"]["unlabelled_pairing"]
         if mode == "random_same_year":
             years = {}

@@ -1,0 +1,4 @@
+inherit: supervised_only.yaml
+name: supervised_final_labels
+paths:
+  label_dir: final_labels

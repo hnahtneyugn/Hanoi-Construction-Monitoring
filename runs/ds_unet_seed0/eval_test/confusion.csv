@@ -1,7 +1,0 @@
-true_pred,low_rise,high_rise,road,bare,vegetation,water
-low_rise,0,0,0,0,0,0
-high_rise,0,0,0,0,0,0
-road,0,0,0,0,0,0
-bare,0,0,0,0,0,0
-vegetation,0,0,0,0,0,0
-water,0,0,0,0,0,0

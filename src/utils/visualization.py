@@ -1,13 +1,14 @@
-import matplotlib
 import csv
-import matplotlib.pyplot as plt
+import matplotlib
 import numpy as np
 import torch
 
 matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 
-CLASS_NAMES = ["low_rise", "high_rise", "road", "bare", "vegetation", "water"]
+
+CLASS_NAMES = ["low_rise", "high_rise", "road", "bare_or_fallow", "vegetation", "water"]
 CLASS_COLORS = np.array(
     [
         [0.85, 0.35, 0.30],
@@ -20,6 +21,19 @@ CLASS_COLORS = np.array(
 )
 IGNORE_COLOR = np.array([0.0, 0.0, 0.0])
 
+COMPOSITES = {
+    "s2": ((2, 0, 1), ("NDBI", "NDVI", "MNDWI")),
+    "s1": ((0, 1, 2), ("VV_asc", "VH_asc", "VV_desc")),
+}
+
+CHANGE_LEGEND = [
+    ("true_positive", [1.0, 1.0, 1.0]),
+    ("true_negative", [0.0, 0.0, 0.0]),
+    ("false_positive", [0.0, 1.0, 0.0]),
+    ("false_negative", [1.0, 0.0, 1.0]),
+    ("ignored", [0.35, 0.35, 0.35]),
+]
+
 
 def stretch(channel, low=2, high=98):
     finite = channel[np.isfinite(channel)]
@@ -31,9 +45,13 @@ def stretch(channel, low=2, high=98):
     return np.clip((channel - lo) / (hi - lo), 0, 1)
 
 
-def false_colour(array, order=(2, 0, 1)):
-    bands = [stretch(array[i]) for i in order]
-    return np.stack(bands, axis=-1)
+def composite(array, modality):
+    if modality not in COMPOSITES:
+        raise KeyError(f"unknown_modality={modality}")
+    order, _ = COMPOSITES[modality]
+    if array.shape[0] <= max(order):
+        raise ValueError(f"too_few_channels_modality={modality}_shape={array.shape}")
+    return np.stack([stretch(array[i]) for i in order], axis=-1)
 
 
 def colourise_semantic(label, ignore_index):
@@ -60,24 +78,36 @@ def colourise_change(target, prediction, ignore_index):
 
 
 def pick_sample_indices(dataset, n):
-    total = len(dataset.samples)
-    if total <= n:
-        return list(range(total))
-    stats = []
+    """One sample per patch_id, preferring high class 2 content and the widest year gap."""
+    best = {}
     for i, (patch_id, y1, y2) in enumerate(dataset.samples):
         row = dataset.index.stats_of.get((patch_id, y2))
-        stats.append((float(getattr(row, "class2_frac", 0.0) or 0.0) if row else 0.0, i))
-    stats.sort(reverse=True)
-    top = [i for _, i in stats[: max(n // 2, 1)]]
-    rest = [i for _, i in stats[max(n // 2, 1) :]]
-    step = max(len(rest) // max(n - len(top), 1), 1)
-    return top + rest[::step][: n - len(top)]
+        score = float(getattr(row, "class2_frac", 0.0) or 0.0) if row else 0.0
+        candidate = (score, y2 - y1, i)
+        current = best.get(patch_id)
+        if current is None or candidate[:2] > current[:2]:
+            best[patch_id] = candidate
+
+    ranked = sorted(best.values(), key=lambda x: (-x[0], -x[1]))
+    if len(ranked) <= n:
+        return [i for _, _, i in ranked]
+
+    n_top = max(n // 2, 1)
+    top = [i for _, _, i in ranked[:n_top]]
+    rest = ranked[n_top:]
+    step = max(len(rest) // max(n - n_top, 1), 1)
+    spread = [i for _, _, i in rest[::step]][: n - n_top]
+    return top + spread
 
 
 @torch.no_grad()
-def qualitative_grid(model, dataset, indices, cfg, device, head, path, title=None):
+def qualitative_grid(model, dataset, indices, cfg, device, head, path, modality=None, title=None):
     ignore = cfg["data"]["label_ignore_index"]
     modalities = cfg["model"]["modalities"]
+    if modality is None:
+        modality = "s2" if "s2" in modalities else modalities[0]
+    if modality not in modalities:
+        raise ValueError(f"modality_not_used_by_model={modality}")
     was_training = model.training
     model.eval()
 
@@ -88,24 +118,23 @@ def qualitative_grid(model, dataset, indices, cfg, device, head, path, title=Non
         out = model(batch)
         panels = []
 
-        if "s2" in modalities:
-            panels.append(("s2_t1", false_colour(sample["s2_t1"].numpy())))
-            panels.append(("s2_t2", false_colour(sample["s2_t2"].numpy())))
-        else:
-            panels.append(("s1_t1", np.repeat(stretch(sample["s1_t1"].numpy()[0])[..., None], 3, axis=-1)))
-            panels.append(("s1_t2", np.repeat(stretch(sample["s1_t2"].numpy()[0])[..., None], 3, axis=-1)))
-
+        panels.append((f"{modality}_t1", composite(sample[f"{modality}_t1"].numpy(), modality)))
+        panels.append((f"{modality}_t2", composite(sample[f"{modality}_t2"].numpy(), modality)))
+        panels.append(("label_t1", colourise_semantic(sample["sem_t1"].numpy(), ignore)))
         panels.append(("label_t2", colourise_semantic(sample["sem_t2"].numpy(), ignore)))
-        key = f"sem_{head}_t2"
-        if key in out:
-            pred = out[key].argmax(dim=1)[0].cpu().numpy()
-            panels.append(("pred_t2", colourise_semantic(pred, ignore)))
+
+        for tag in ("t1", "t2"):
+            key = f"sem_{head}_{tag}"
+            if key in out:
+                pred = out[key].argmax(dim=1)[0].cpu().numpy()
+                panels.append((f"pred_{tag}", colourise_semantic(pred, ignore)))
+
         if "change" in out:
             target = sample["change"].numpy()
             change_pred = (torch.sigmoid(out["change"].squeeze(1))[0].cpu().numpy() >= 0.5).astype(np.int64)
-            gt_vis = colourise_change(target, target, ignore)
-            panels.append(("change_gt", gt_vis))
+            panels.append(("change_gt", colourise_change(target, target, ignore)))
             panels.append(("change_err", colourise_change(target, change_pred, ignore)))
+
         rows.append((dataset.samples[idx], panels))
 
     n_rows = len(rows)
@@ -124,8 +153,13 @@ def qualitative_grid(model, dataset, indices, cfg, device, head, path, title=Non
             else:
                 ax.axis("off")
         axes[r][0].set_ylabel(f"{meta[0]}\n{meta[1]}to{meta[2]}", fontsize=6)
+
+    _, band_names = COMPOSITES[modality]
+    subtitle = f"{modality} as RGB: {', '.join(band_names)}"
     if title:
-        fig.suptitle(title, fontsize=10)
+        fig.suptitle(f"{title}\n{subtitle}", fontsize=10)
+    else:
+        fig.suptitle(subtitle, fontsize=10)
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)
@@ -169,6 +203,19 @@ def class_legend(path):
         ax.text(1.2, i + 0.4, f"{i + 1}_{name}", va="center", fontsize=8)
     ax.set_xlim(0, 4)
     ax.set_ylim(0, len(CLASS_NAMES))
+    ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+def change_legend(path):
+    fig, ax = plt.subplots(figsize=(3, 2))
+    for i, (name, colour) in enumerate(CHANGE_LEGEND):
+        ax.add_patch(plt.Rectangle((0, i), 1, 0.8, color=colour, ec="0.6", lw=0.5))
+        ax.text(1.2, i + 0.4, name, va="center", fontsize=8)
+    ax.set_xlim(0, 4)
+    ax.set_ylim(0, len(CHANGE_LEGEND))
     ax.axis("off")
     fig.tight_layout()
     fig.savefig(path, dpi=120)

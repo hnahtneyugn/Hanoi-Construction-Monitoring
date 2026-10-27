@@ -1,0 +1,8 @@
+inherit: base.yaml
+name: proposed_extra
+model:
+  modalities: [s1, s2]
+  semantic_heads: [s1, s2, fused]
+  change_decoder: true
+loss:
+  lambda_consistency: 0.01

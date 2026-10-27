@@ -42,14 +42,15 @@ def primary_semantic_head(cfg):
 
 def build_loaders(cfg, index):
     tcfg = cfg["train"]
-    train_set = LabelledPairDataset(
-        cfg, index, "train", augment=True, epoch_length=cfg["sampling"]["samples_per_epoch"]
-    )
+    epoch_length = cfg["sampling"]["samples_per_epoch"]
+    train_set = LabelledPairDataset(cfg, index, "train", augment=True, epoch_length=epoch_length)
+
     sampler = WeightedRandomSampler(
         weights=torch.as_tensor(train_set.sampler_weights(), dtype=torch.double),
         num_samples=len(train_set),
         replacement=True,
     )
+
     train_loader = DataLoader(
         train_set,
         batch_size=tcfg["batch_size"],
@@ -59,6 +60,7 @@ def build_loaders(cfg, index):
         pin_memory=True,
         worker_init_fn=worker_init
     )
+
     val_set = LabelledPairDataset(cfg, index, "val", augment=False)
     val_loader = DataLoader(
         val_set,
@@ -68,6 +70,7 @@ def build_loaders(cfg, index):
         pin_memory=True,
         worker_init_fn=worker_init
     )
+
     unlabelled_loader = None
     if cfg["loss"]["lambda_consistency"] > 0:
         unlabelled_set = UnlabelledPairDataset(
@@ -83,6 +86,7 @@ def build_loaders(cfg, index):
             pin_memory=True,
             worker_init_fn=worker_init
         )
+
     return train_loader, val_loader, unlabelled_loader
 
 
@@ -118,12 +122,7 @@ def supervised_step(model, batch, criteria, cfg):
     change_loss = torch.zeros((), device=sem_loss.device)
     if "change" in out:
         change_loss = criteria["change"](out["change"], batch["change"])
-    stream_weight = cfg["loss"].get("stream_head_weight", 0.0)
-    if stream_weight:
-        stream_keys = [k for k in out if k.startswith("change_")]
-        if stream_keys:
-            stream_loss = sum(criteria["change"](out[k], batch["change"]) for k in stream_keys)
-            change_loss = change_loss + stream_weight * stream_loss / len(stream_keys)
+
     total = cfg["loss"]["w_semantic"] * sem_loss + cfg["loss"]["w_change"] * change_loss
     return total, out, {"sem": float(sem_loss.detach()), "change": float(change_loss.detach())}
 
@@ -197,7 +196,13 @@ def main():
     torch.backends.cudnn.benchmark = True
     index = PatchIndex(cfg)
     train_loader, val_loader, unlabelled_loader = build_loaders(cfg, index)
-    print(f"samples_train={len(train_loader.dataset.samples)}_val={len(val_loader.dataset.samples)}")
+    
+    print(
+        f"samples_train={len(train_loader.dataset.samples)}"
+        f"_val={len(val_loader.dataset.samples)}"
+        f"_labelfrac={cfg['sampling'].get('labelled_block_fraction', 1.0)}"
+        f"_epochlen={len(train_loader.dataset)}"
+    )
 
     weights = compute_class_weights(cfg, semantic_class_counts(cfg, index))
     model = build_model(cfg).to(device)

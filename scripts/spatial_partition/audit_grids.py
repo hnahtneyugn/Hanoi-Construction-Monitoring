@@ -11,7 +11,8 @@ BLOCK_GRID = 15
 # Expected file and band counts after the orbit-stacking rework. A mismatch
 # means the pipeline produced something other than what is expected.
 RASTER_FAMILIES = {
-    "labels": ("../../data/final_labels/label_*.tif", 6, 2),
+    "labels": ("../../data/final_labels/label_*.tif", 6, 1),
+    "labels_monotonic": ("../../data/labels_monotonic/label_*.tif", 6, 1),
     "s2_indices": ("../../data/sentinel2_processed/*.tif", 60, 4),
     "s1_stacked": ("../../data/sentinel1_stacked/*.tif", 72, 4),
     "roads": ("../../data/openstreetmap/road_class_labels.tif", 1, 1),

@@ -43,8 +43,8 @@ def main():
         loss.backward()
         optimiser.step()
         if step % 25 == 0:
-            print(f"step={step}_loss={float(loss):.5f}_sem={parts['sem']:.5f}_change={parts['change']:.5f}")
-    print(f"final_loss={float(loss):.5f}")
+            print(f"step={step}_loss={float(loss.detach()):.5f}_sem={parts['sem']:.5f}_change={parts['change']:.5f}")
+    print(f"final_loss={float(loss.detach()):.5f}")
 
 
 if __name__ == "__main__":

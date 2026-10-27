@@ -1,0 +1,10 @@
+inherit: base.yaml
+name: supervised_half
+model:
+  modalities: [s1, s2]
+  semantic_heads: [s1, s2, fused]
+  change_decoder: true
+  widths: [32, 64, 128, 256]
+  decoder_width: 32
+loss:
+  lambda_consistency: 0.0

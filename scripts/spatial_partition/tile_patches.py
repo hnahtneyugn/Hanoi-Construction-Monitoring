@@ -10,7 +10,7 @@ USABLE_MASK_TIF = os.path.join(OUT_DIR, "usable_mask.tif")
 
 S2_PATTERN = "../../data/sentinel2_processed/S2_{y}_{m:02d}_indices.tif"
 S1_PATTERN = "../../data/sentinel1_stacked/S1_stacked_{y}_{m:02d}.tif"
-LABEL_PATTERN = "../../data/final_labels/label_{y}.tif"
+LABEL_PATTERN = "../../data/labels_monotonic/label_{y}.tif"
 
 PATCH_SIZE = 128
 TRAIN_STRIDE = 64
@@ -30,7 +30,7 @@ MODALITIES = (
 )
 
 LABEL_BAND = 1
-BUILT_CLASSES = (1, 2, 3)
+BUILT_CLASSES = (1, 2)
 HIGHRISE_CLASS = 2
 NODATA = 0
 

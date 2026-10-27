@@ -6,7 +6,7 @@ from .encoders import ConvBlock
 
 
 class UNetDecoder(nn.Module):
-    def __init__(self, skip_channels, bottleneck_channels, out_ch, width=32):
+    def __init__(self, skip_channels, bottleneck_channels, out_ch):
         super().__init__()
         self.ups = nn.ModuleList()
         self.blocks = nn.ModuleList()

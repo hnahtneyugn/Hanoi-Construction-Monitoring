@@ -7,7 +7,7 @@ SENTINEL_DIR = "../../data/sentinel2_processed"
 TARGET_DIR = "../../data/open_buildings_temporal_v1_cleaned"
 
 YEARS = [2018, 2019, 2020, 2021, 2022, 2023]
-MONTHS = [1, 2, 11, 1, 11, 2]
+MONTHS = [1, 2, 2, 1, 1, 2]
 
 NDVI_BAND = 1
 MNDWI_BAND = 2
@@ -49,8 +49,8 @@ def clean_data(base_dir: str, sentinel_dir: str, target_dir: str):
         # Vegetation/water signal
         veg_or_water = (ndvi > 0.5) | (mndwi > 0.1)
 
-        low_confidence = building_presence < PRESENCE_CONFIDENCE_THRESHOLD
-        false_positives = veg_or_water & low_confidence
+        presence_unconfident = building_presence < PRESENCE_CONFIDENCE_THRESHOLD
+        false_positives = veg_or_water & presence_unconfident
 
         # Clean the buildings array
         cleaned_buildings = np.copy(buildings_array)

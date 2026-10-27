@@ -1,0 +1,5 @@
+inherit: supervised_only.yaml
+name: supervised_frac40
+sampling:
+  labelled_block_fraction: 0.40
+  label_subset_seed: 2026

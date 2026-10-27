@@ -2,7 +2,7 @@ paths:
   root: ../../data
   s1_dir: sentinel1_stacked
   s2_dir: sentinel2_processed
-  label_dir: final_labels
+  label_dir: labels_monotonic
   phase3_dir: phase3
   patches_csv: phase3/patches.csv
   validity_csv: phase3/patch_month_validity.csv
@@ -36,6 +36,8 @@ sampling:
   weight_secondary_scale: 0.25
   base_probability: 0.05
   samples_per_epoch: 4000
+  labelled_block_fraction: 1.0
+  label_subset_seed: 2026
   unlabelled_samples_per_epoch: 4000
 
 augment:
@@ -61,7 +63,6 @@ loss:
   class_weights: none
   class_weight_floor: 0.01
   present_classes_only: true
-  stream_head_weight: 0.0
 
 train:
   seed: 0
@@ -69,7 +70,7 @@ train:
   batch_size: 8
   unlabelled_batch_size: 8
   optimizer: adamw
-  lr: 0.00005
+  lr: 0.0005
   weight_decay: 0.01
   amp: true
   num_workers: 4
@@ -80,12 +81,8 @@ train:
 
 viz:
   enabled: true
-  every_n_epochs: 5
+  every_n_epochs: 10
   n_samples: 6
   on_best_only: false
   confusion_matrix: true
   history_plot: true
-
-acf:
-  years: [2018, 2019, 2020, 2021, 2022, 2023]
-  max_lag: null

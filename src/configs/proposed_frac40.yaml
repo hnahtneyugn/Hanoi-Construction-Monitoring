@@ -1,0 +1,5 @@
+inherit: proposed_extra.yaml
+name: proposed_frac40
+sampling:
+  labelled_block_fraction: 0.40
+  label_subset_seed: 2026

@@ -1,0 +1,5 @@
+inherit: supervised_only.yaml
+name: supervised_frac10_s7
+sampling:
+  labelled_block_fraction: 0.10
+  label_subset_seed: 7

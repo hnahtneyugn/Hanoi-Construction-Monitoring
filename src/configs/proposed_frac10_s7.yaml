@@ -1,0 +1,5 @@
+inherit: proposed_extra.yaml
+name: proposed_frac10_s7
+sampling:
+  labelled_block_fraction: 0.10
+  label_subset_seed: 7

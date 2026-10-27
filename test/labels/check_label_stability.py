@@ -1,12 +1,14 @@
-import os
+import argparse
 import itertools
+import os
 import numpy as np
 import pandas as pd
 import rasterio
+
 from rasterio.windows import Window
 
-LABEL_DIR = "../../data/final_labels"
-OUT_DIR = "../../data/phase3"
+DEFAULT_LABEL_DIR = "../../data/final_labels"
+DEFAULT_OUT_DIR = "../../data/phase3"
 
 YEARS = [2018, 2019, 2020, 2021, 2022, 2023]
 CLEAN_YEARS = [2019, 2021, 2022, 2023]
@@ -18,14 +20,13 @@ PIXEL_AREA_KM2 = 1.0e-4
 STRIPE_ROWS = 512
 
 
-def label_path(year: int):
-    return os.path.join(LABEL_DIR, f"label_{year}.tif")
+def label_path(label_dir: str, year: int):
+    return os.path.join(label_dir, f"label_{year}.tif")
 
 
 def read_stripe(src, window):
     label = src.read(1, window=window)
-    flag = src.read(2, window=window)
-    return label, np.isin(label, BUILT_CLASSES), label != INVALID_CLASS, flag > 0
+    return label, np.isin(label, BUILT_CLASSES), label != INVALID_CLASS
 
 
 def pair_accumulators():
@@ -59,8 +60,8 @@ def count_changes(built: dict, valid: dict, shape):
     return np.where(all_valid, n_changes, 0), all_valid
 
 
-def analyse():
-    sources = {year: rasterio.open(label_path(year)) for year in YEARS}
+def analyse(label_dir: str, out_dir: str):
+    sources = {year: rasterio.open(label_path(label_dir, year)) for year in YEARS}
     reference = sources[YEARS[0]]
     height, width = reference.height, reference.width
     profile = reference.profile.copy()
@@ -69,20 +70,19 @@ def analyse():
     pairs = pair_accumulators()
     n_transitions = len(CLEAN_YEARS) - 1
     change_hist = np.zeros(n_transitions + 1, dtype=np.int64)
-    flag_by_group = {"flicker": [0, 0], "stable": [0, 0]}
     class_counts = {year: np.zeros(N_CLASSES, dtype=np.int64) for year in YEARS}
 
-    os.makedirs(OUT_DIR, exist_ok=True)
-    flicker_path = os.path.join(OUT_DIR, "flicker_map.tif")
+    os.makedirs(out_dir, exist_ok=True)
+    flicker_path = os.path.join(out_dir, "flicker_map.tif")
 
     with rasterio.open(flicker_path, "w", **profile) as dst:
         for row_off in range(0, height, STRIPE_ROWS):
             rows = min(STRIPE_ROWS, height - row_off)
             window = Window(0, row_off, width, rows)
-            built, valid, flagged = {}, {}, {}
+            built, valid = {}, {}
 
             for year in YEARS:
-                label, built[year], valid[year], flagged[year] = read_stripe(sources[year], window)
+                label, built[year], valid[year] = read_stripe(sources[year], window)
                 class_counts[year] += np.bincount(label.ravel(), minlength=N_CLASSES)[:N_CLASSES]
 
             accumulate_pairs(pairs, built, valid)
@@ -91,24 +91,15 @@ def analyse():
             change_hist += np.bincount(n_changes[all_valid].ravel(),
                                        minlength=n_transitions + 1)[:n_transitions + 1]
 
-            any_flag = np.zeros((rows, width), dtype=bool)
-            for year in CLEAN_YEARS:
-                any_flag |= flagged[year]
-
-            for group, mask in (("flicker", all_valid & (n_changes >= 2)),
-                                ("stable", all_valid & (n_changes == 0))):
-                flag_by_group[group][0] += int(mask.sum())
-                flag_by_group[group][1] += int((mask & any_flag).sum())
-
             dst.write(np.where(all_valid, n_changes, 255).astype(np.uint8), 1, window=window)
 
     for src in sources.values():
         src.close()
 
-    return pairs, change_hist, flag_by_group, class_counts, flicker_path
+    return pairs, change_hist, class_counts, flicker_path
 
 
-def write_transitions(pairs: dict):
+def write_transitions(pairs: dict, out_dir: str):
     rows = []
 
     for (y1, y2), acc in sorted(pairs.items()):
@@ -135,7 +126,7 @@ def write_transitions(pairs: dict):
         })
 
     df = pd.DataFrame(rows)
-    path = os.path.join(OUT_DIR, "label_transitions.csv")
+    path = os.path.join(out_dir, "label_transitions.csv")
     df.to_csv(path, index=False)
     print(f"Wrote {path} ({len(df)} rows)")
 
@@ -150,7 +141,7 @@ def write_transitions(pairs: dict):
         print(f"Failed {r.year_1} to {r.year_2}: transitions {r.delta_transitions}, counts {r.delta_counts}")
 
 
-def write_toggle(change_hist):
+def write_toggle(change_hist, out_dir: str):
     total = int(change_hist.sum())
     ever = int(change_hist[1:].sum())
     multi = int(change_hist[2:].sum())
@@ -159,7 +150,7 @@ def write_toggle(change_hist):
     df = pd.DataFrame([{"n_changes": i, "pixels": int(change_hist[i]),
                         "km2": int(change_hist[i]) * PIXEL_AREA_KM2}
                        for i in range(change_hist.size)])
-    path = os.path.join(OUT_DIR, "toggle_stats.csv")
+    path = os.path.join(out_dir, "toggle_stats.csv")
     df.to_csv(path, index=False)
 
     print(f"Wrote {path}")
@@ -168,27 +159,7 @@ def write_toggle(change_hist):
     print(f"Toggled on every transition: {always:,} px = {always * PIXEL_AREA_KM2:.1f} km2")
 
 
-def write_attribution(flag_by_group: dict):
-    rows = [{"group": group, "pixels": n, "flagged": flagged,
-             "flagged_pct": flagged / n if n else float("nan")}
-            for group, (n, flagged) in flag_by_group.items()]
-
-    df = pd.DataFrame(rows)
-    path = os.path.join(OUT_DIR, "flicker_attribution.csv")
-    df.to_csv(path, index=False)
-
-    by_group = df.set_index("group")
-    flicker_pct = by_group.loc["flicker", "flagged_pct"]
-    stable_pct = by_group.loc["stable", "flagged_pct"]
-
-    print(f"Wrote {path}")
-    print(f"Flagged share: flicker {flicker_pct:.4f}, stable {stable_pct:.4f}, "
-          f"enrichment {flicker_pct / stable_pct:.3f}")
-    print("Band 2 flags SAR bare/agricultural ambiguity in classes 4 and 5 only, "
-          "it carries no information about building classes 1 and 2")
-
-
-def write_class_counts(class_counts: dict):
+def write_class_counts(class_counts: dict, out_dir: str):
     rows = []
 
     for year, counts in class_counts.items():
@@ -197,7 +168,7 @@ def write_class_counts(class_counts: dict):
             rows.append({"year": year, "class": cls, "pixels": int(counts[cls]),
                          "share_of_roi": int(counts[cls]) / roi if cls else float("nan")})
 
-    path = os.path.join(OUT_DIR, "class_prevalence.csv")
+    path = os.path.join(out_dir, "class_prevalence.csv")
     pd.DataFrame(rows).to_csv(path, index=False)
     print(f"Wrote {path}")
 
@@ -208,12 +179,17 @@ def write_class_counts(class_counts: dict):
 
 
 def main():
-    pairs, change_hist, flag_by_group, class_counts, flicker_path = analyse()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--label-dir", default=DEFAULT_LABEL_DIR)
+    parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR)
+    args = parser.parse_args()
 
-    write_class_counts(class_counts)
-    write_transitions(pairs)
-    write_toggle(change_hist)
-    write_attribution(flag_by_group)
+    print(f"label_dir={args.label_dir} out_dir={args.out_dir}")
+    pairs, change_hist, class_counts, flicker_path = analyse(args.label_dir, args.out_dir)
+
+    write_class_counts(class_counts, args.out_dir)
+    write_transitions(pairs, args.out_dir)
+    write_toggle(change_hist, args.out_dir)
 
     print(f"Wrote {flicker_path}")
 

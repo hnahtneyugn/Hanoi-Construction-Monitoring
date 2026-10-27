@@ -1,0 +1,20 @@
+inherit: base.yaml
+name: ds_unet_high
+model:
+  architecture: dual_stream
+  modalities: [s1, s2]
+  semantic_heads: []
+  change_decoder: true
+loss:
+  power: 1.0
+  lambda_consistency: 0.0
+  w_semantic: 0.0
+  w_change: 1.0
+train:
+  optimizer: adam
+  lr: 0.0005
+  weight_decay: 0.0
+  batch_size: 64
+  epochs: 200
+  early_stopping_metric: change_f1
+  early_stopping_patience: 10

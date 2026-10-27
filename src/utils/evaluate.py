@@ -5,7 +5,7 @@ import torch
 from pathlib import Path
 from torch.utils.data import DataLoader
 
-from src.utils.visualization import class_legend, pick_sample_indices, qualitative_grid, save_confusion_matrix
+from src.utils.visualization import change_legend, class_legend, pick_sample_indices, qualitative_grid, save_confusion_matrix
 from src.training.config import load_config, resolve_paths
 from src.training.dataset import LabelledPairDataset, PatchIndex
 from src.models import build_model
@@ -44,15 +44,22 @@ def main():
     out_dir = Path(args.out) if args.out else Path(args.checkpoint).parent / f"eval_{args.split}"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "metrics.json").write_text(json.dumps(results, indent=2))
+
     save_confusion_matrix(confusion, out_dir / "confusion.csv", out_dir / "confusion.png")
+    
     class_legend(out_dir / "class_legend.png")
+    change_legend(out_dir / "change_legend.png")
+    
     if args.viz_samples > 0:
         indices = pick_sample_indices(dataset, args.viz_samples)
-        qualitative_grid(
-            model, dataset, indices, cfg, device, head,
-            out_dir / f"{args.split}_qualitative.png",
-            title=f"{cfg.get('name', 'run')}_{args.split}",
-        )
+        for modality in cfg["model"]["modalities"]:
+            qualitative_grid(
+                model, dataset, indices, cfg, device, head,
+                out_dir / f"{args.split}_qualitative_{modality}.png",
+                modality=modality,
+                title=f"{cfg.get('name', 'run')}_{args.split}_{modality}",
+            )
+
     print(f"wrote={out_dir}")
 
 

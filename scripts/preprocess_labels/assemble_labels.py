@@ -6,7 +6,6 @@ YEARS = [2018, 2019, 2020, 2021, 2022, 2023]
 
 VEG_THRESH = 0.5 # NDVI
 WATER_THRESH = 0.1 # MNDWI
-SAR_THRESH = -6.0 # VV dB
 
 DIRS = {
     "S1_FUSED_DIR": "../../data/sentinel1_stacked",
@@ -43,14 +42,9 @@ def assemble_labels(**kwargs) -> None:
         water_mask = mndwi > WATER_THRESH
         veg_mask = ndvi > VEG_THRESH
 
-        # Candidate bare land means none of the above
-        candidate_bare = ~building_mask & ~road_bool & ~water_mask & ~veg_mask
+        # Bare or fallow land means none of the above
+        bare_mask = ~building_mask & ~road_bool & ~water_mask & ~veg_mask
 
-        # SAR check only applied to candidates
-        is_agricultural = candidate_bare & (vv < SAR_THRESH)
-        bare_mask = candidate_bare & ~is_agricultural
-        # pixels that ARE candidate bare land but flagged agricultural get folded into vegetable (Class 5)
-        veg_mask = veg_mask | is_agricultural
 
         # Priority: building > road > water > veg > bare
         label = np.select(
@@ -59,22 +53,15 @@ def assemble_labels(**kwargs) -> None:
             default=0
         ).astype(np.uint8)
 
-        # Confidence flag: SAR-ambiguous pixels near the -6dB boundary
-        # Flag anything within +/-1dB of threshold as low_confidence
-        low_confidence = candidate_bare & (np.abs(vv - SAR_THRESH) < 1.0)
-
         # Output
         out_profile = profile.copy()
-        out_profile.update(count=2, dtype='uint8', nodata=0)
+        out_profile.update(count=1, dtype='uint8', nodata=0)
         with rasterio.open(os.path.join(kwargs["OUTPUT_DIR"], f"label_{year}.tif"), 'w', **out_profile) as dst:
             dst.write(label, 1)
-            dst.write(low_confidence.astype(np.uint8), 2)
             dst.set_band_description(1, "Labels")
-            dst.set_band_description(2, "Low_confidence")
             
         print(f"{year}-12: building={building_mask.sum()}, road={road_bool.sum()}, "
-            f"water={water_mask.sum()}, veg={veg_mask.sum()}, bare={bare_mask.sum()}, "
-            f"low_conf={low_confidence.sum()}")
+            f"water={water_mask.sum()}, veg={veg_mask.sum()}, bare={bare_mask.sum()}")
 
 
 def main():

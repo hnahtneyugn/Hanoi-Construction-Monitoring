@@ -1,3 +1,5 @@
 .vscode
 /data
 **.pt
+/legacy_runs
+**__pycache__

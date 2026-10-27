@@ -45,7 +45,7 @@ def export_annual_openbuildings(export_years: list, roi, export_folder: str):
             folder=export_folder,
             fileNamePrefix=file_name,
             region=roi,
-            scale=4,
+            scale=10,
             crs='EPSG:32648',
             maxPixels=1e13,
             fileFormat='GeoTIFF',

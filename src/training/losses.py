@@ -67,6 +67,7 @@ class ConsistencyLoss(nn.Module):
     def __init__(self, cfg):
         super().__init__()
         self.power = cfg["loss"]["power"]
+        self.present_only = cfg["loss"].get("present_classes_only", True)
 
     def forward(self, logits_a, logits_b, mask=None):
         probs_a = torch.softmax(logits_a, dim=1)
@@ -74,7 +75,19 @@ class ConsistencyLoss(nn.Module):
         if mask is not None and mask.sum() == 0:
             return logits_a.sum() * 0.0
         per_class = power_jaccard(probs_a, probs_b, self.power, mask)
-        return per_class.mean()
+        if not self.present_only:
+            return per_class.mean()
+        with torch.no_grad():
+            n = probs_a.shape[1]
+            keep = probs_a.new_zeros(n, dtype=torch.bool)
+            for probs in (probs_a, probs_b):
+                hit = F.one_hot(probs.argmax(dim=1), n).permute(0, 3, 1, 2).float()
+                if mask is not None:
+                    hit = hit * mask
+                keep |= hit.sum(dim=(0, 2, 3)) > 0
+        if not keep.any():
+            return logits_a.sum() * 0.0
+        return per_class[keep].mean()
 
 
 def both_valid_mask(s1_batch, s2_batch):
