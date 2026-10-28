@@ -1,5 +1,6 @@
 import argparse
 import csv
+import os
 import numpy as np
 import torch
 
@@ -12,7 +13,7 @@ N_CLASSES = 6
 CLASS_NAMES = ["low_rise", "high_rise", "road", "bare_or_fallow", "vegetation", "water"]
 SPLIT = "test"
 IGNORE = 255
-OUT_PATH = "area_series.csv"
+OUT_NAME = "area_series.csv"
 
 
 def load_checkpoint(model, path, device):
@@ -77,8 +78,15 @@ def count_year(model, reader, index, cfg, year, device):
     return label_px, pred_px, valid_px, len(patch_ids)
 
 
-def write_rows(rows):
-    with open(OUT_PATH, "w", newline="") as handle:
+def resolve_out_path(checkpoint, override):
+    if override:
+        return override
+    return os.path.join(os.path.dirname(os.path.abspath(checkpoint)), OUT_NAME)
+
+
+def write_rows(rows, out_path):
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow([
             "year", "class", "label_px", "pred_px",
@@ -91,11 +99,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--out", default=None)
     args = parser.parse_args()
 
     cfg = resolve_paths(load_config(args.config))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"device={device} head={primary_semantic_head(cfg)}")
+    out_path = resolve_out_path(args.checkpoint, args.out)
+    print(f"device={device} head={primary_semantic_head(cfg)} out={out_path}")
 
     index = PatchIndex(cfg)
     reader = RasterReader(cfg)
@@ -126,8 +136,8 @@ def main():
                 f"year={year} class={CLASS_NAMES[klass]} "
                 f"label_frac={label_frac:.6f} pred_frac={pred_frac:.6f}"
             )
-    write_rows(rows)
-    print(f"written={OUT_PATH}")
+    write_rows(rows, out_path)
+    print(f"written={out_path}")
 
 
 if __name__ == "__main__":

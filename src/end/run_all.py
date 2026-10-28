@@ -5,8 +5,9 @@ import sys
 import time
 
 CONFIG_DIR = "src/configs"
-RUNS_DIR = "runs"
-DATA_ROOT = "/teamspace/studios/this_studio/data"
+RUNS_DIR = "/workspace/runs"
+DATA_ROOT = "/workspace/data"
+PHASE5_DIR = "src/end"
 PREDICTIONS_SUBDIR = "predictions"
 PHASE5_SUBDIR = "phase5"
 
@@ -15,7 +16,7 @@ TIERS = {
     2: [("supervised_only", 1), ("supervised_only", 2),
         ("proposed_extra", 0), ("proposed_extra", 1), ("proposed_extra", 2)],
     3: [("s2_only", 0), ("s1_only", 0), ("proposed_lam0p1", 0),
-        ("supervised_test", 0), ("ds_unet_high", 0), ("ds_unet_low", 0)],
+        ("supervised_half", 0), ("ds_unet_high", 0), ("ds_unet_low", 0)],
     4: [("supervised_final_labels", 0),
         ("supervised_frac10", 0), ("supervised_frac40", 0),
         ("proposed_frac10", 0), ("proposed_frac40", 0),
@@ -134,16 +135,16 @@ def phase5(headline, seed, years, months, stride, force, log_path):
     ok = run(cmd, log_path)
 
     for label_dir, out_name in ((labels, "clusters_labels"), (pred_dir, "clusters_predictions")):
-        ok &= run([sys.executable, "scripts/phase5/construction_clusters.py",
+        ok &= run([sys.executable, os.path.join(PHASE5_DIR, "construction_clusters.py"),
                    "--label-dir", label_dir, "--patches", patches,
                    "--out-dir", os.path.join(phase5_dir, out_name)], log_path)
 
-    ok &= run([sys.executable, "scripts/phase5/sample_validation_points.py",
+    ok &= run([sys.executable, os.path.join(PHASE5_DIR, "sample_validation_points.py"),
                "--pred-dir", pred_dir, "--patches", patches,
                "--year-1", "2019", "--year-2", "2023",
                "--out-dir", os.path.join(phase5_dir, "validation")], log_path)
 
-    ok &= run([sys.executable, "scripts/phase5/make_thesis_figures.py",
+    ok &= run([sys.executable, os.path.join(PHASE5_DIR, "make_thesis_figures.py"),
                "--runs-dir", RUNS_DIR,
                "--prevalence-csv", os.path.join(DATA_ROOT, "phase3", "stability_monotonic", "class_prevalence.csv"),
                "--cluster-csv", os.path.join(phase5_dir, "clusters_labels", "cluster_bins.csv"),
