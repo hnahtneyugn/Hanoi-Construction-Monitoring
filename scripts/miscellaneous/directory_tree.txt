@@ -1,5 +1,6 @@
 ../
 ├── .gitignore
+├── all_metrics.txt
 ├── data/
 │   ├── copernicus_dem/
 │   │   ├── Hanoi_DEM_10m.tif
@@ -62,6 +63,7 @@
 │   │   ├── class_prevalence.csv
 │   │   ├── coverage_overlap.csv
 │   │   ├── flicker_attribution.csv
+│   │   ├── flicker_map.tif
 │   │   ├── label_transitions.csv
 │   │   ├── norm_stats.json
 │   │   ├── patch_label_stats.csv
@@ -84,6 +86,30 @@
 │   │   ├── variogram.png
 │   │   ├── variogram_built.csv
 │   │   └── variogram_change.csv
+│   ├── phase5/
+│   │   ├── clusters_labels/
+│   │   │   ├── cluster_bins.csv
+│   │   │   └── cluster_components.csv
+│   │   ├── clusters_predictions/
+│   │   │   ├── cluster_bins.csv
+│   │   │   └── cluster_components.csv
+│   │   ├── stability_predictions/
+│   │   │   ├── class_prevalence.csv
+│   │   │   ├── flicker_map.tif
+│   │   │   ├── label_transitions.csv
+│   │   │   └── toggle_stats.csv
+│   │   └── validation/
+│   │       ├── validation_answers.csv
+│   │       └── validation_points.csv
+│   ├── predictions/
+│   │   ├── label_2018.tif
+│   │   ├── label_2019.tif
+│   │   ├── label_2020.tif
+│   │   ├── label_2021.tif
+│   │   ├── label_2022.tif
+│   │   ├── label_2023.tif
+│   │   ├── label_2024.tif
+│   │   └── label_2025.tif
 │   ├── sentinel1/
 │   │   ├── S1_2018_01_ASC.tif
 │   │   ├── S1_2018_01_DESC.tif
@@ -228,150 +254,79 @@
 │   │   ├── S1_2023_11_DESC.tif
 │   │   ├── S1_2023_12_ASC.tif
 │   │   └── S1_2023_12_DESC.tif
-│   ├── sentinel1_lia_corrected/
-│   │   ├── S1_2018_01_ASC_corrected.tif
-│   │   ├── S1_2018_01_DESC_corrected.tif
-│   │   ├── S1_2018_02_ASC_corrected.tif
-│   │   ├── S1_2018_02_DESC_corrected.tif
-│   │   ├── S1_2018_03_ASC_corrected.tif
-│   │   ├── S1_2018_03_DESC_corrected.tif
-│   │   ├── S1_2018_04_ASC_corrected.tif
-│   │   ├── S1_2018_04_DESC_corrected.tif
-│   │   ├── S1_2018_05_ASC_corrected.tif
-│   │   ├── S1_2018_05_DESC_corrected.tif
-│   │   ├── S1_2018_06_ASC_corrected.tif
-│   │   ├── S1_2018_06_DESC_corrected.tif
-│   │   ├── S1_2018_07_ASC_corrected.tif
-│   │   ├── S1_2018_07_DESC_corrected.tif
-│   │   ├── S1_2018_08_ASC_corrected.tif
-│   │   ├── S1_2018_08_DESC_corrected.tif
-│   │   ├── S1_2018_09_ASC_corrected.tif
-│   │   ├── S1_2018_09_DESC_corrected.tif
-│   │   ├── S1_2018_10_ASC_corrected.tif
-│   │   ├── S1_2018_10_DESC_corrected.tif
-│   │   ├── S1_2018_11_ASC_corrected.tif
-│   │   ├── S1_2018_11_DESC_corrected.tif
-│   │   ├── S1_2018_12_ASC_corrected.tif
-│   │   ├── S1_2018_12_DESC_corrected.tif
-│   │   ├── S1_2019_01_ASC_corrected.tif
-│   │   ├── S1_2019_01_DESC_corrected.tif
-│   │   ├── S1_2019_02_ASC_corrected.tif
-│   │   ├── S1_2019_02_DESC_corrected.tif
-│   │   ├── S1_2019_03_ASC_corrected.tif
-│   │   ├── S1_2019_03_DESC_corrected.tif
-│   │   ├── S1_2019_04_ASC_corrected.tif
-│   │   ├── S1_2019_04_DESC_corrected.tif
-│   │   ├── S1_2019_05_ASC_corrected.tif
-│   │   ├── S1_2019_05_DESC_corrected.tif
-│   │   ├── S1_2019_06_ASC_corrected.tif
-│   │   ├── S1_2019_06_DESC_corrected.tif
-│   │   ├── S1_2019_07_ASC_corrected.tif
-│   │   ├── S1_2019_07_DESC_corrected.tif
-│   │   ├── S1_2019_08_ASC_corrected.tif
-│   │   ├── S1_2019_08_DESC_corrected.tif
-│   │   ├── S1_2019_09_ASC_corrected.tif
-│   │   ├── S1_2019_09_DESC_corrected.tif
-│   │   ├── S1_2019_10_ASC_corrected.tif
-│   │   ├── S1_2019_10_DESC_corrected.tif
-│   │   ├── S1_2019_11_ASC_corrected.tif
-│   │   ├── S1_2019_11_DESC_corrected.tif
-│   │   ├── S1_2019_12_ASC_corrected.tif
-│   │   ├── S1_2019_12_DESC_corrected.tif
-│   │   ├── S1_2020_01_ASC_corrected.tif
-│   │   ├── S1_2020_01_DESC_corrected.tif
-│   │   ├── S1_2020_02_ASC_corrected.tif
-│   │   ├── S1_2020_02_DESC_corrected.tif
-│   │   ├── S1_2020_03_ASC_corrected.tif
-│   │   ├── S1_2020_03_DESC_corrected.tif
-│   │   ├── S1_2020_04_ASC_corrected.tif
-│   │   ├── S1_2020_04_DESC_corrected.tif
-│   │   ├── S1_2020_05_ASC_corrected.tif
-│   │   ├── S1_2020_05_DESC_corrected.tif
-│   │   ├── S1_2020_06_ASC_corrected.tif
-│   │   ├── S1_2020_06_DESC_corrected.tif
-│   │   ├── S1_2020_07_ASC_corrected.tif
-│   │   ├── S1_2020_07_DESC_corrected.tif
-│   │   ├── S1_2020_08_ASC_corrected.tif
-│   │   ├── S1_2020_08_DESC_corrected.tif
-│   │   ├── S1_2020_09_ASC_corrected.tif
-│   │   ├── S1_2020_09_DESC_corrected.tif
-│   │   ├── S1_2020_10_ASC_corrected.tif
-│   │   ├── S1_2020_10_DESC_corrected.tif
-│   │   ├── S1_2020_11_ASC_corrected.tif
-│   │   ├── S1_2020_11_DESC_corrected.tif
-│   │   ├── S1_2020_12_ASC_corrected.tif
-│   │   ├── S1_2020_12_DESC_corrected.tif
-│   │   ├── S1_2021_01_ASC_corrected.tif
-│   │   ├── S1_2021_01_DESC_corrected.tif
-│   │   ├── S1_2021_02_ASC_corrected.tif
-│   │   ├── S1_2021_02_DESC_corrected.tif
-│   │   ├── S1_2021_03_ASC_corrected.tif
-│   │   ├── S1_2021_03_DESC_corrected.tif
-│   │   ├── S1_2021_04_ASC_corrected.tif
-│   │   ├── S1_2021_04_DESC_corrected.tif
-│   │   ├── S1_2021_05_ASC_corrected.tif
-│   │   ├── S1_2021_05_DESC_corrected.tif
-│   │   ├── S1_2021_06_ASC_corrected.tif
-│   │   ├── S1_2021_06_DESC_corrected.tif
-│   │   ├── S1_2021_07_ASC_corrected.tif
-│   │   ├── S1_2021_07_DESC_corrected.tif
-│   │   ├── S1_2021_08_ASC_corrected.tif
-│   │   ├── S1_2021_08_DESC_corrected.tif
-│   │   ├── S1_2021_09_ASC_corrected.tif
-│   │   ├── S1_2021_09_DESC_corrected.tif
-│   │   ├── S1_2021_10_ASC_corrected.tif
-│   │   ├── S1_2021_10_DESC_corrected.tif
-│   │   ├── S1_2021_11_ASC_corrected.tif
-│   │   ├── S1_2021_11_DESC_corrected.tif
-│   │   ├── S1_2021_12_ASC_corrected.tif
-│   │   ├── S1_2021_12_DESC_corrected.tif
-│   │   ├── S1_2022_01_ASC_corrected.tif
-│   │   ├── S1_2022_01_DESC_corrected.tif
-│   │   ├── S1_2022_02_ASC_corrected.tif
-│   │   ├── S1_2022_02_DESC_corrected.tif
-│   │   ├── S1_2022_03_ASC_corrected.tif
-│   │   ├── S1_2022_03_DESC_corrected.tif
-│   │   ├── S1_2022_04_ASC_corrected.tif
-│   │   ├── S1_2022_04_DESC_corrected.tif
-│   │   ├── S1_2022_05_ASC_corrected.tif
-│   │   ├── S1_2022_05_DESC_corrected.tif
-│   │   ├── S1_2022_06_ASC_corrected.tif
-│   │   ├── S1_2022_06_DESC_corrected.tif
-│   │   ├── S1_2022_07_ASC_corrected.tif
-│   │   ├── S1_2022_07_DESC_corrected.tif
-│   │   ├── S1_2022_08_ASC_corrected.tif
-│   │   ├── S1_2022_08_DESC_corrected.tif
-│   │   ├── S1_2022_09_ASC_corrected.tif
-│   │   ├── S1_2022_09_DESC_corrected.tif
-│   │   ├── S1_2022_10_ASC_corrected.tif
-│   │   ├── S1_2022_10_DESC_corrected.tif
-│   │   ├── S1_2022_11_ASC_corrected.tif
-│   │   ├── S1_2022_11_DESC_corrected.tif
-│   │   ├── S1_2022_12_ASC_corrected.tif
-│   │   ├── S1_2022_12_DESC_corrected.tif
-│   │   ├── S1_2023_01_ASC_corrected.tif
-│   │   ├── S1_2023_01_DESC_corrected.tif
-│   │   ├── S1_2023_02_ASC_corrected.tif
-│   │   ├── S1_2023_02_DESC_corrected.tif
-│   │   ├── S1_2023_03_ASC_corrected.tif
-│   │   ├── S1_2023_03_DESC_corrected.tif
-│   │   ├── S1_2023_04_ASC_corrected.tif
-│   │   ├── S1_2023_04_DESC_corrected.tif
-│   │   ├── S1_2023_05_ASC_corrected.tif
-│   │   ├── S1_2023_05_DESC_corrected.tif
-│   │   ├── S1_2023_06_ASC_corrected.tif
-│   │   ├── S1_2023_06_DESC_corrected.tif
-│   │   ├── S1_2023_07_DESC_corrected.tif
-│   │   ├── S1_2023_08_ASC_corrected.tif
-│   │   ├── S1_2023_08_DESC_corrected.tif
-│   │   ├── S1_2023_09_ASC_corrected.tif
-│   │   ├── S1_2023_09_DESC_corrected.tif
-│   │   ├── S1_2023_10_ASC_corrected.tif
-│   │   ├── S1_2023_10_DESC_corrected.tif
-│   │   ├── S1_2023_11_ASC_corrected.tif
-│   │   ├── S1_2023_11_DESC_corrected.tif
-│   │   ├── S1_2023_12_ASC_corrected.tif
-│   │   └── S1_2023_12_DESC_corrected.tif
+│   ├── sentinel1_inference/
+│   │   ├── S1_2024_01_ASC.tif
+│   │   ├── S1_2024_01_DESC.tif
+│   │   ├── S1_2024_02_ASC.tif
+│   │   ├── S1_2024_02_DESC.tif
+│   │   ├── S1_2024_03_ASC.tif
+│   │   ├── S1_2024_03_DESC.tif
+│   │   ├── S1_2024_04_ASC.tif
+│   │   ├── S1_2024_04_DESC.tif
+│   │   ├── S1_2024_05_ASC.tif
+│   │   ├── S1_2024_05_DESC.tif
+│   │   ├── S1_2024_06_ASC.tif
+│   │   ├── S1_2024_06_DESC.tif
+│   │   ├── S1_2024_07_ASC.tif
+│   │   ├── S1_2024_07_DESC.tif
+│   │   ├── S1_2024_08_ASC.tif
+│   │   ├── S1_2024_08_DESC.tif
+│   │   ├── S1_2024_09_ASC.tif
+│   │   ├── S1_2024_09_DESC.tif
+│   │   ├── S1_2024_10_ASC.tif
+│   │   ├── S1_2024_10_DESC.tif
+│   │   ├── S1_2024_11_ASC.tif
+│   │   ├── S1_2024_11_DESC.tif
+│   │   ├── S1_2024_12_ASC.tif
+│   │   ├── S1_2024_12_DESC.tif
+│   │   ├── S1_2025_01_ASC.tif
+│   │   ├── S1_2025_01_DESC.tif
+│   │   ├── S1_2025_02_ASC.tif
+│   │   ├── S1_2025_02_DESC.tif
+│   │   ├── S1_2025_03_ASC.tif
+│   │   ├── S1_2025_03_DESC.tif
+│   │   ├── S1_2025_04_ASC.tif
+│   │   ├── S1_2025_04_DESC.tif
+│   │   ├── S1_2025_05_ASC.tif
+│   │   ├── S1_2025_05_DESC.tif
+│   │   ├── S1_2025_06_DESC.tif
+│   │   ├── S1_2025_07_ASC.tif
+│   │   ├── S1_2025_07_DESC.tif
+│   │   ├── S1_2025_08_ASC.tif
+│   │   ├── S1_2025_08_DESC.tif
+│   │   ├── S1_2025_09_ASC.tif
+│   │   ├── S1_2025_09_DESC.tif
+│   │   ├── S1_2025_10_ASC.tif
+│   │   ├── S1_2025_10_DESC.tif
+│   │   ├── S1_2025_11_ASC.tif
+│   │   ├── S1_2025_11_DESC.tif
+│   │   ├── S1_2025_12_ASC.tif
+│   │   └── S1_2025_12_DESC.tif
+│   ├── sentinel1_inference_stacked/
+│   │   ├── S1_stacked_2024_01.tif
+│   │   ├── S1_stacked_2024_02.tif
+│   │   ├── S1_stacked_2024_03.tif
+│   │   ├── S1_stacked_2024_04.tif
+│   │   ├── S1_stacked_2024_05.tif
+│   │   ├── S1_stacked_2024_06.tif
+│   │   ├── S1_stacked_2024_07.tif
+│   │   ├── S1_stacked_2024_08.tif
+│   │   ├── S1_stacked_2024_09.tif
+│   │   ├── S1_stacked_2024_10.tif
+│   │   ├── S1_stacked_2024_11.tif
+│   │   ├── S1_stacked_2024_12.tif
+│   │   ├── S1_stacked_2025_01.tif
+│   │   ├── S1_stacked_2025_02.tif
+│   │   ├── S1_stacked_2025_03.tif
+│   │   ├── S1_stacked_2025_04.tif
+│   │   ├── S1_stacked_2025_05.tif
+│   │   ├── S1_stacked_2025_06.tif
+│   │   ├── S1_stacked_2025_07.tif
+│   │   ├── S1_stacked_2025_08.tif
+│   │   ├── S1_stacked_2025_09.tif
+│   │   ├── S1_stacked_2025_10.tif
+│   │   ├── S1_stacked_2025_11.tif
+│   │   └── S1_stacked_2025_12.tif
 │   ├── sentinel1_stacked/
 │   │   ├── S1_stacked_2018_01.tif
 │   │   ├── S1_stacked_2018_02.tif
@@ -509,6 +464,56 @@
 │   │   ├── S2_2023_10.tif
 │   │   ├── S2_2023_11.tif
 │   │   └── S2_2023_12.tif
+│   ├── sentinel2_inference/
+│   │   ├── S2_2024_01.tif
+│   │   ├── S2_2024_02.tif
+│   │   ├── S2_2024_03.tif
+│   │   ├── S2_2024_04.tif
+│   │   ├── S2_2024_05.tif
+│   │   ├── S2_2024_06.tif
+│   │   ├── S2_2024_07.tif
+│   │   ├── S2_2024_08.tif
+│   │   ├── S2_2024_09.tif
+│   │   ├── S2_2024_10.tif
+│   │   ├── S2_2024_11.tif
+│   │   ├── S2_2024_12.tif
+│   │   ├── S2_2025_01.tif
+│   │   ├── S2_2025_02.tif
+│   │   ├── S2_2025_03.tif
+│   │   ├── S2_2025_04.tif
+│   │   ├── S2_2025_05.tif
+│   │   ├── S2_2025_06.tif
+│   │   ├── S2_2025_07.tif
+│   │   ├── S2_2025_08.tif
+│   │   ├── S2_2025_09.tif
+│   │   ├── S2_2025_10.tif
+│   │   ├── S2_2025_11.tif
+│   │   └── S2_2025_12.tif
+│   ├── sentinel2_inference_processed/
+│   │   ├── S2_2024_01_indices.tif
+│   │   ├── S2_2024_02_indices.tif
+│   │   ├── S2_2024_03_indices.tif
+│   │   ├── S2_2024_04_indices.tif
+│   │   ├── S2_2024_05_indices.tif
+│   │   ├── S2_2024_06_indices.tif
+│   │   ├── S2_2024_07_indices.tif
+│   │   ├── S2_2024_08_indices.tif
+│   │   ├── S2_2024_09_indices.tif
+│   │   ├── S2_2024_10_indices.tif
+│   │   ├── S2_2024_11_indices.tif
+│   │   ├── S2_2024_12_indices.tif
+│   │   ├── S2_2025_01_indices.tif
+│   │   ├── S2_2025_02_indices.tif
+│   │   ├── S2_2025_03_indices.tif
+│   │   ├── S2_2025_04_indices.tif
+│   │   ├── S2_2025_05_indices.tif
+│   │   ├── S2_2025_06_indices.tif
+│   │   ├── S2_2025_07_indices.tif
+│   │   ├── S2_2025_08_indices.tif
+│   │   ├── S2_2025_09_indices.tif
+│   │   ├── S2_2025_10_indices.tif
+│   │   ├── S2_2025_11_indices.tif
+│   │   └── S2_2025_12_indices.tif
 │   └── sentinel2_processed/
 │       ├── S2_2018_01_indices.tif
 │       ├── S2_2018_03_indices.tif
@@ -570,26 +575,14 @@
 │       ├── S2_2023_10_indices.tif
 │       ├── S2_2023_11_indices.tif
 │       └── S2_2023_12_indices.tif
-├── Hanoi-Construction-Monitoring/
-│   ├── best.pt
-│   ├── config.json
-│   ├── confusion_best.csv
-│   ├── eval_test/
-│   │   ├── class_legend.png
-│   │   ├── confusion.csv
-│   │   ├── confusion.png
-│   │   ├── metrics.json
-│   │   └── test_qualitative.png
-│   ├── history.csv
-│   └── viz/
-│       ├── class_legend.png
-│       ├── confusion_best.png
-│       ├── history.png
-│       ├── val_best.png
-│       ├── val_epoch025.png
-│       ├── val_epoch030.png
-│       ├── val_epoch035.png
-│       └── val_epoch040.png
+├── figures/
+│   ├── fig_area_series.png
+│   ├── fig_class_fraction_facets.png
+│   ├── fig_class_prevalence.png
+│   ├── fig_cluster_sizes.png
+│   ├── fig_effect_size.png
+│   ├── fig_label_fraction.png
+│   └── fig_seed_spread.png
 ├── hanoi_assets/
 │   ├── Hanoi_Admin_Borders.geojson
 │   ├── Hanoi_Wards_2025.zip
@@ -611,234 +604,227 @@
 │       ├── open_buildings_2021_cleaned_height_dist.png
 │       ├── open_buildings_2022_cleaned_height_dist.png
 │       └── open_buildings_2023_cleaned_height_dist.png
-├── legacy_runs/
-│   ├── ds_unet_seed0/
+├── README.md
+├── requirements.txt
+├── run_all.log
+├── runs/
+│   ├── ds_unet_high_seed0/
 │   │   ├── best.pt
 │   │   ├── config.json
 │   │   ├── confusion_best.csv
 │   │   ├── eval_test/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
 │   │   ├── history.csv
 │   │   └── viz/
 │   │       ├── class_legend.png
 │   │       ├── confusion_best.png
 │   │       ├── history.png
 │   │       ├── val_best.png
-│   │       ├── val_epoch005.png
 │   │       ├── val_epoch010.png
-│   │       ├── val_epoch025.png
-│   │       ├── val_epoch035.png
+│   │       ├── val_epoch030.png
 │   │       ├── val_epoch040.png
-│   │       ├── val_epoch050.png
-│   │       ├── val_epoch055.png
-│   │       ├── val_epoch060.png
-│   │       ├── val_epoch070.png
-│   │       ├── val_epoch075.png
-│   │       ├── val_epoch080.png
-│   │       ├── val_epoch085.png
-│   │       ├── val_epoch090.png
-│   │       ├── val_epoch095.png
-│   │       ├── val_epoch100.png
-│   │       ├── val_epoch105.png
-│   │       ├── val_epoch110.png
-│   │       ├── val_epoch115.png
-│   │       ├── val_epoch120.png
-│   │       ├── val_epoch125.png
-│   │       ├── val_epoch130.png
-│   │       ├── val_epoch135.png
-│   │       ├── val_epoch140.png
-│   │       ├── val_epoch145.png
-│   │       ├── val_epoch150.png
-│   │       ├── val_epoch155.png
-│   │       ├── val_epoch160.png
-│   │       ├── val_epoch165.png
-│   │       ├── val_epoch170.png
-│   │       ├── val_epoch175.png
-│   │       ├── val_epoch180.png
-│   │       ├── val_epoch185.png
-│   │       ├── val_epoch190.png
-│   │       ├── val_epoch195.png
-│   │       ├── val_epoch200.png
-│   │       ├── val_epoch205.png
-│   │       ├── val_epoch210.png
-│   │       ├── val_epoch215.png
-│   │       ├── val_epoch220.png
-│   │       ├── val_epoch225.png
-│   │       ├── val_epoch230.png
-│   │       ├── val_epoch235.png
-│   │       ├── val_epoch240.png
-│   │       ├── val_epoch245.png
-│   │       ├── val_epoch250.png
-│   │       ├── val_epoch260.png
-│   │       ├── val_epoch265.png
-│   │       ├── val_epoch270.png
-│   │       ├── val_epoch275.png
-│   │       ├── val_epoch280.png
-│   │       ├── val_epoch285.png
-│   │       ├── val_epoch290.png
-│   │       ├── val_epoch295.png
-│   │       ├── val_epoch300.png
-│   │       ├── val_epoch305.png
-│   │       ├── val_epoch310.png
-│   │       ├── val_epoch315.png
-│   │       ├── val_epoch320.png
-│   │       ├── val_epoch325.png
-│   │       ├── val_epoch330.png
-│   │       ├── val_epoch335.png
-│   │       ├── val_epoch345.png
-│   │       ├── val_epoch350.png
-│   │       ├── val_epoch355.png
-│   │       ├── val_epoch360.png
-│   │       ├── val_epoch365.png
-│   │       └── val_epoch370.png
+│   │       └── val_epoch050.png
+│   ├── ds_unet_low_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch010.png
+│   │       ├── val_epoch020.png
+│   │       ├── val_epoch030.png
+│   │       ├── val_epoch040.png
+│   │       └── val_epoch050.png
+│   ├── proposed_extra_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   ├── object_test/
+│   │   │   └── object_metrics.json
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch020.png
+│   │       └── val_epoch030.png
+│   ├── proposed_extra_seed1/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   ├── object_test/
+│   │   │   └── object_metrics.json
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       └── val_epoch020.png
+│   ├── proposed_extra_seed2/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   ├── object_test/
+│   │   │   └── object_metrics.json
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch020.png
+│   │       └── val_epoch030.png
+│   ├── proposed_frac10_s7_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch020.png
+│   │       └── val_epoch030.png
+│   ├── proposed_frac10_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       └── val_epoch020.png
+│   ├── proposed_frac40_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch010.png
+│   │       └── val_epoch020.png
 │   ├── proposed_lam0p1_seed0/
 │   │   ├── best.pt
 │   │   ├── config.json
 │   │   ├── confusion_best.csv
 │   │   ├── eval_test/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
 │   │   ├── history.csv
 │   │   └── viz/
 │   │       ├── class_legend.png
 │   │       ├── confusion_best.png
 │   │       ├── history.png
 │   │       ├── val_best.png
-│   │       ├── val_epoch015.png
 │   │       └── val_epoch020.png
-│   ├── proposed_lrhigh_seed0/
-│   │   ├── best.pt
-│   │   ├── config.json
-│   │   ├── confusion_best.csv
-│   │   ├── eval_test/
-│   │   │   ├── class_legend.png
-│   │   │   ├── confusion.csv
-│   │   │   ├── confusion.png
-│   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
-│   │   ├── history.csv
-│   │   └── viz/
-│   │       ├── class_legend.png
-│   │       ├── confusion_best.png
-│   │       ├── history.png
-│   │       ├── val_best.png
-│   │       ├── val_epoch015.png
-│   │       └── val_epoch020.png
-│   ├── proposed_lrhigher_seed0/
-│   │   ├── best.pt
-│   │   ├── config.json
-│   │   ├── confusion_best.csv
-│   │   ├── eval_test/
-│   │   │   ├── class_legend.png
-│   │   │   ├── confusion.csv
-│   │   │   ├── confusion.png
-│   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
-│   │   ├── history.csv
-│   │   └── viz/
-│   │       ├── class_legend.png
-│   │       ├── confusion_best.png
-│   │       ├── history.png
-│   │       ├── val_best.png
-│   │       ├── val_epoch020.png
-│   │       ├── val_epoch030.png
-│   │       └── val_epoch035.png
-│   ├── proposed_seed0/
-│   │   ├── best.pt
-│   │   ├── config.json
-│   │   ├── confusion_best.csv
-│   │   ├── eval_test/
-│   │   │   ├── class_legend.png
-│   │   │   ├── confusion.csv
-│   │   │   ├── confusion.png
-│   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
-│   │   ├── history.csv
-│   │   └── viz/
-│   │       ├── class_legend.png
-│   │       ├── confusion_best.png
-│   │       ├── history.png
-│   │       ├── val_best.png
-│   │       ├── val_epoch015.png
-│   │       └── val_epoch020.png
-│   ├── proposed_seed1/
-│   │   ├── best.pt
-│   │   ├── config.json
-│   │   ├── confusion_best.csv
-│   │   ├── eval_test/
-│   │   │   ├── class_legend.png
-│   │   │   ├── confusion.csv
-│   │   │   ├── confusion.png
-│   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
-│   │   ├── history.csv
-│   │   └── viz/
-│   │       ├── class_legend.png
-│   │       ├── confusion_best.png
-│   │       ├── history.png
-│   │       ├── val_best.png
-│   │       ├── val_epoch025.png
-│   │       └── val_epoch030.png
-│   ├── proposed_seed2/
-│   │   ├── best.pt
-│   │   ├── config.json
-│   │   ├── confusion_best.csv
-│   │   ├── eval_test/
-│   │   │   ├── class_legend.png
-│   │   │   ├── confusion.csv
-│   │   │   ├── confusion.png
-│   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
-│   │   ├── history.csv
-│   │   └── viz/
-│   │       ├── class_legend.png
-│   │       ├── confusion_best.png
-│   │       ├── history.png
-│   │       ├── val_best.png
-│   │       ├── val_epoch010.png
-│   │       ├── val_epoch015.png
-│   │       ├── val_epoch020.png
-│   │       ├── val_epoch030.png
-│   │       ├── val_epoch035.png
-│   │       ├── val_epoch040.png
-│   │       └── val_epoch045.png
 │   ├── s1_only_seed0/
 │   │   ├── best.pt
 │   │   ├── config.json
 │   │   ├── confusion_best.csv
 │   │   ├── eval_test/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   └── test_qualitative_s1.png
 │   │   ├── history.csv
 │   │   └── viz/
 │   │       ├── class_legend.png
 │   │       ├── confusion_best.png
 │   │       ├── history.png
 │   │       ├── val_best.png
-│   │       ├── val_epoch015.png
-│   │       ├── val_epoch025.png
-│   │       ├── val_epoch030.png
-│   │       └── val_epoch035.png
+│   │       └── val_epoch020.png
 │   ├── s2_only_seed0/
 │   │   ├── best.pt
 │   │   ├── config.json
 │   │   ├── confusion_best.csv
 │   │   ├── eval_test/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   └── test_qualitative_s2.png
 │   │   ├── history.csv
 │   │   └── viz/
 │   │       ├── class_legend.png
@@ -846,85 +832,181 @@
 │   │       ├── history.png
 │   │       ├── val_best.png
 │   │       ├── val_epoch010.png
-│   │       ├── val_epoch015.png
 │   │       ├── val_epoch020.png
-│   │       ├── val_epoch025.png
 │   │       ├── val_epoch030.png
-│   │       ├── val_epoch035.png
 │   │       └── val_epoch040.png
-│   ├── supervised_only_lrhigh_seed0/
-│   │   ├── best.pt
-│   │   ├── config.json
-│   │   ├── confusion_best.csv
-│   │   ├── eval_test/
+│   ├── stageC/
+│   │   ├── trainFINAL_evalFINAL/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── trainFINAL_evalMONO/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── trainMONO_evalFINAL/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   └── trainMONO_evalMONO/
+│   │       ├── change_legend.png
+│   │       ├── class_legend.png
+│   │       ├── confusion.csv
+│   │       ├── confusion.png
+│   │       ├── metrics.json
+│   │       ├── test_qualitative_s1.png
+│   │       └── test_qualitative_s2.png
+│   ├── supervised_final_labels_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
 │   │   ├── history.csv
 │   │   └── viz/
 │   │       ├── class_legend.png
 │   │       ├── confusion_best.png
 │   │       ├── history.png
 │   │       ├── val_best.png
-│   │       ├── val_epoch025.png
-│   │       ├── val_epoch030.png
-│   │       ├── val_epoch035.png
-│   │       └── val_epoch040.png
-│   ├── supervised_only_lrhigher_seed0/
+│   │       ├── val_epoch020.png
+│   │       └── val_epoch030.png
+│   ├── supervised_frac10_s7_seed0/
 │   │   ├── best.pt
 │   │   ├── config.json
 │   │   ├── confusion_best.csv
 │   │   ├── eval_test/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
 │   │   ├── history.csv
 │   │   └── viz/
 │   │       ├── class_legend.png
 │   │       ├── confusion_best.png
 │   │       ├── history.png
 │   │       ├── val_best.png
-│   │       ├── val_epoch005.png
+│   │       └── val_epoch020.png
+│   ├── supervised_frac10_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch010.png
+│   │       └── val_epoch020.png
+│   ├── supervised_frac40_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch010.png
+│   │       └── val_epoch020.png
+│   ├── supervised_half_seed0/
+│   │   ├── best.pt
+│   │   ├── config.json
+│   │   ├── confusion_best.csv
+│   │   ├── eval_test/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   ├── history.csv
+│   │   └── viz/
+│   │       ├── class_legend.png
+│   │       ├── confusion_best.png
+│   │       ├── history.png
+│   │       ├── val_best.png
+│   │       ├── val_epoch010.png
 │   │       ├── val_epoch030.png
-│   │       ├── val_epoch035.png
-│   │       ├── val_epoch040.png
-│   │       └── val_epoch045.png
+│   │       └── val_epoch040.png
 │   ├── supervised_only_seed0/
+│   │   ├── area_series.csv
 │   │   ├── best.pt
 │   │   ├── config.json
 │   │   ├── confusion_best.csv
 │   │   ├── eval_test/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
 │   │   ├── history.csv
+│   │   ├── object_test/
+│   │   │   └── object_metrics.json
 │   │   └── viz/
 │   │       ├── class_legend.png
 │   │       ├── confusion_best.png
 │   │       ├── history.png
 │   │       ├── val_best.png
-│   │       ├── val_epoch015.png
+│   │       ├── val_epoch010.png
 │   │       ├── val_epoch020.png
-│   │       ├── val_epoch025.png
-│   │       ├── val_epoch035.png
-│   │       └── val_epoch040.png
+│   │       └── val_epoch030.png
 │   ├── supervised_only_seed1/
 │   │   ├── best.pt
 │   │   ├── config.json
 │   │   ├── confusion_best.csv
 │   │   ├── eval_test/
+│   │   │   ├── change_legend.png
 │   │   │   ├── class_legend.png
 │   │   │   ├── confusion.csv
 │   │   │   ├── confusion.png
 │   │   │   ├── metrics.json
-│   │   │   └── test_qualitative.png
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
 │   │   ├── history.csv
+│   │   ├── object_test/
+│   │   │   └── object_metrics.json
 │   │   └── viz/
 │   │       ├── class_legend.png
 │   │       ├── confusion_best.png
@@ -932,31 +1014,31 @@
 │   │       ├── val_best.png
 │   │       ├── val_epoch020.png
 │   │       ├── val_epoch030.png
-│   │       └── val_epoch035.png
+│   │       └── val_epoch040.png
 │   └── supervised_only_seed2/
 │       ├── best.pt
 │       ├── config.json
 │       ├── confusion_best.csv
 │       ├── eval_test/
+│       │   ├── change_legend.png
 │       │   ├── class_legend.png
 │       │   ├── confusion.csv
 │       │   ├── confusion.png
 │       │   ├── metrics.json
-│       │   └── test_qualitative.png
+│       │   ├── test_qualitative_s1.png
+│       │   └── test_qualitative_s2.png
 │       ├── history.csv
+│       ├── object_test/
+│       │   └── object_metrics.json
 │       └── viz/
 │           ├── class_legend.png
 │           ├── confusion_best.png
 │           ├── history.png
 │           ├── val_best.png
 │           ├── val_epoch010.png
-│           ├── val_epoch015.png
-│           ├── val_epoch020.png
-│           ├── val_epoch025.png
 │           ├── val_epoch030.png
-│           └── val_epoch035.png
-├── README.md
-├── requirements.txt
+│           ├── val_epoch040.png
+│           └── val_epoch050.png
 ├── scripts/
 │   ├── crawl/
 │   │   ├── crawl_copernicus_dem.py
@@ -966,6 +1048,7 @@
 │   │   └── crawl_sentinel_2.py
 │   ├── miscellaneous/
 │   │   ├── directory_tree.txt
+│   │   ├── download_lightning.py
 │   │   ├── handle_sentinel2_bands_logs.py
 │   │   └── print_directory_tree.py
 │   ├── preprocess_data/
@@ -989,16 +1072,41 @@
 │   │   ├── split_blocks.py
 │   │   └── tile_patches.py
 │   └── visualization/
+│       ├── figures/
+│       │   ├── fig_3_availability.png
+│       │   ├── fig_4_1_worked_example.png
+│       │   ├── fig_4_3_lia_correction.png
+│       │   └── fig_4_3_orbit_asymmetry.png
+│       ├── viz_3_1.py
+│       ├── viz_4_1.py
+│       ├── viz_4_3_1.py
+│       └── viz_4_3_2.py
 ├── src/
 │   ├── __init__.py
 │   ├── configs/
 │   │   ├── base.yaml
-│   │   ├── ds_unet.yaml
-│   │   ├── proposed.yaml
+│   │   ├── ds_unet_high.yaml
+│   │   ├── ds_unet_low.yaml
+│   │   ├── proposed_extra.yaml
+│   │   ├── proposed_frac10.yaml
+│   │   ├── proposed_frac10_s7.yaml
+│   │   ├── proposed_frac40.yaml
 │   │   ├── proposed_lam0p1.yaml
 │   │   ├── s1_only.yaml
 │   │   ├── s2_only.yaml
+│   │   ├── supervised_final_labels.yaml
+│   │   ├── supervised_frac10.yaml
+│   │   ├── supervised_frac10_s7.yaml
+│   │   ├── supervised_frac40.yaml
+│   │   ├── supervised_half.yaml
 │   │   └── supervised_only.yaml
+│   ├── end/
+│   │   ├── __init__.py
+│   │   ├── construction_clusters.py
+│   │   ├── make_thesis_figures.py
+│   │   ├── preflight.py
+│   │   ├── run_all.py
+│   │   └── sample_validation_points.py
 │   ├── models/
 │   │   ├── __init__.py
 │   │   ├── decoders.py
@@ -1016,6 +1124,8 @@
 │       ├── __init__.py
 │       ├── area_series.py
 │       ├── evaluate.py
+│       ├── infer_full_roi.py
+│       ├── object_eval.py
 │       ├── overfit_one.py
 │       ├── plot_history.py
 │       └── visualization.py
@@ -1031,6 +1141,8 @@
     │   ├── check_height_threshold.py
     │   ├── check_label_stability.py
     │   ├── check_post_fusion_height.py
+    │   ├── gate_presence_hist.csv
+    │   ├── gate_sweep.csv
     │   ├── sweep_presence_gate.py
     │   ├── test_gba.ipynb
     │   ├── test_labels.py
@@ -1039,6 +1151,7 @@
     │   └── test_rasterize.ipynb
     ├── others/
     │   ├── check_tiling.py
+    │   ├── inspect_raster.py
     │   └── map_coverage_overlap.py
     └── spatial/
         ├── check_alignment.py

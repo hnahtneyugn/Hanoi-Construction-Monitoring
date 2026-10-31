@@ -1,0 +1,15 @@
+{
+  "oa": 0.0,
+  "kappa": 0.0,
+  "miou": NaN,
+  "iou_class1": NaN,
+  "iou_class2": NaN,
+  "iou_class3": NaN,
+  "iou_class4": NaN,
+  "iou_class5": NaN,
+  "iou_class6": NaN,
+  "change_precision": 0.27905636507081794,
+  "change_recall": 0.5030466832778125,
+  "change_f1": 0.35897668265796684,
+  "change_iou": 0.21875172574598245
+}

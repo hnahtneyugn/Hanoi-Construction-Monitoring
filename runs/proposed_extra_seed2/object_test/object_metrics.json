@@ -1,0 +1,14 @@
+{
+  "object_recall_class1": 0.18241690650821651,
+  "object_precision_class1": 0.5833961936966229,
+  "object_f1_class1": 0.27793029107060374,
+  "object_n_reference_class1": 344672,
+  "object_n_predicted_class1": 115335,
+  "object_mean_reference_size_px_class1": 46.41707768545167,
+  "object_recall_class2": 0.28209606986899566,
+  "object_precision_class2": 0.6117850953206239,
+  "object_f1_class2": 0.38614119575450934,
+  "object_n_reference_class2": 5725,
+  "object_n_predicted_class2": 2885,
+  "object_mean_reference_size_px_class2": 12.477729257641922
+}

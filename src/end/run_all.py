@@ -4,10 +4,12 @@ import subprocess
 import sys
 import time
 
-CONFIG_DIR = "src/configs"
-RUNS_DIR = "/workspace/runs"
-DATA_ROOT = "/workspace/data"
-PHASE5_DIR = "src/end"
+PHASE5_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(PHASE5_DIR))
+
+CONFIG_DIR = os.path.join(ROOT, "src", "configs")
+RUNS_DIR = os.path.join(ROOT, "runs")
+DATA_ROOT = os.path.join(ROOT, "data")
 PREDICTIONS_SUBDIR = "predictions"
 PHASE5_SUBDIR = "phase5"
 

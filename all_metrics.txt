@@ -13,7 +13,8 @@
   "change_recall": 0.4595488415901076,
   "change_f1": 0.3675988741084929,
   "change_iou": 0.2251890594033591
-}=== runs/ds_unet_low_seed0/eval_test/metrics.json
+}
+=== runs/ds_unet_low_seed0/eval_test/metrics.json
 {
   "oa": 0.0,
   "kappa": 0.0,
@@ -28,7 +29,8 @@
   "change_recall": 0.5030466832778125,
   "change_f1": 0.35897668265796684,
   "change_iou": 0.21875172574598245
-}=== runs/proposed_extra_seed0/eval_test/metrics.json
+}
+=== runs/proposed_extra_seed0/eval_test/metrics.json
 {
   "oa": 0.8530140493410056,
   "kappa": 0.791141557319642,
@@ -43,7 +45,8 @@
   "change_recall": 0.3822258778763289,
   "change_f1": 0.34670516368655185,
   "change_iou": 0.20970558672985537
-}=== runs/proposed_extra_seed0/object_test/object_metrics.json
+}
+=== runs/proposed_extra_seed0/object_test/object_metrics.json
 {
   "object_recall_class1": 0.22658353449076224,
   "object_precision_class1": 0.4922435474178543,
@@ -57,7 +60,8 @@
   "object_n_reference_class2": 5725,
   "object_n_predicted_class2": 3945,
   "object_mean_reference_size_px_class2": 12.477729257641922
-}=== runs/proposed_extra_seed1/eval_test/metrics.json
+}
+=== runs/proposed_extra_seed1/eval_test/metrics.json
 {
   "oa": 0.849261536480766,
   "kappa": 0.7863198527358817,
@@ -72,7 +76,8 @@
   "change_recall": 0.43130793372317394,
   "change_f1": 0.3431409877411726,
   "change_iou": 0.2071033112668784
-}=== runs/proposed_extra_seed1/object_test/object_metrics.json
+}
+=== runs/proposed_extra_seed1/object_test/object_metrics.json
 {
   "object_recall_class1": 0.20171061182805683,
   "object_precision_class1": 0.5161400524290256,
@@ -86,7 +91,8 @@
   "object_n_reference_class2": 5725,
   "object_n_predicted_class2": 3645,
   "object_mean_reference_size_px_class2": 12.477729257641922
-}=== runs/proposed_extra_seed2/eval_test/metrics.json
+}
+=== runs/proposed_extra_seed2/eval_test/metrics.json
 {
   "oa": 0.8473103750637191,
   "kappa": 0.7831597162434643,
@@ -101,7 +107,8 @@
   "change_recall": 0.41535429598804374,
   "change_f1": 0.35282269593512905,
   "change_iou": 0.21419837139841616
-}=== runs/proposed_extra_seed2/object_test/object_metrics.json
+}
+=== runs/proposed_extra_seed2/object_test/object_metrics.json
 {
   "object_recall_class1": 0.18241690650821651,
   "object_precision_class1": 0.5833961936966229,
@@ -115,7 +122,8 @@
   "object_n_reference_class2": 5725,
   "object_n_predicted_class2": 2885,
   "object_mean_reference_size_px_class2": 12.477729257641922
-}=== runs/proposed_frac10_s7_seed0/eval_test/metrics.json
+}
+=== runs/proposed_frac10_s7_seed0/eval_test/metrics.json
 {
   "oa": 0.8426762974955471,
   "kappa": 0.7755649096407133,
@@ -130,7 +138,8 @@
   "change_recall": 0.339047873259857,
   "change_f1": 0.3153023975120266,
   "change_iou": 0.18715667253659402
-}=== runs/proposed_frac10_seed0/eval_test/metrics.json
+}
+=== runs/proposed_frac10_seed0/eval_test/metrics.json
 {
   "oa": 0.8362888563945065,
   "kappa": 0.7663816487408189,
@@ -145,7 +154,8 @@
   "change_recall": 0.41708341515439784,
   "change_f1": 0.32124081570550306,
   "change_iou": 0.19135610319267163
-}=== runs/proposed_frac40_seed0/eval_test/metrics.json
+}
+=== runs/proposed_frac40_seed0/eval_test/metrics.json
 {
   "oa": 0.8468996100666721,
   "kappa": 0.7824797615599192,
@@ -160,7 +170,8 @@
   "change_recall": 0.4769787861007275,
   "change_f1": 0.33931696356871355,
   "change_iou": 0.20432373675465873
-}=== runs/proposed_lam0p1_seed0/eval_test/metrics.json
+}
+=== runs/proposed_lam0p1_seed0/eval_test/metrics.json
 {
   "oa": 0.8508218189845089,
   "kappa": 0.787896004009944,
@@ -175,7 +186,8 @@
   "change_recall": 0.41239051165700297,
   "change_f1": 0.33109986865443375,
   "change_iou": 0.19839405752067463
-}=== runs/s1_only_seed0/eval_test/metrics.json
+}
+=== runs/s1_only_seed0/eval_test/metrics.json
 {
   "oa": 0.6721520956568111,
   "kappa": 0.5362353209220883,
@@ -190,7 +202,8 @@
   "change_recall": 0.42391883695712107,
   "change_f1": 0.29060412924182394,
   "change_iou": 0.1700039962732161
-}=== runs/s2_only_seed0/eval_test/metrics.json
+}
+=== runs/s2_only_seed0/eval_test/metrics.json
 {
   "oa": 0.8400000912368207,
   "kappa": 0.772864527100791,
@@ -205,7 +218,8 @@
   "change_recall": 0.4358479739144647,
   "change_f1": 0.34096612411529537,
   "change_iou": 0.2055208932569084
-}=== runs/stageC/trainFINAL_evalFINAL/metrics.json
+}
+=== runs/stageC/trainFINAL_evalFINAL/metrics.json
 {
   "oa": 0.8679686943437401,
   "kappa": 0.8132877662082372,
@@ -220,7 +234,8 @@
   "change_recall": 0.28786749613161966,
   "change_f1": 0.3146330115638219,
   "change_iou": 0.1866851633635973
-}=== runs/stageC/trainFINAL_evalMONO/metrics.json
+}
+=== runs/stageC/trainFINAL_evalMONO/metrics.json
 {
   "oa": 0.8451128077961066,
   "kappa": 0.7816803478157911,
@@ -235,7 +250,8 @@
   "change_recall": 0.25579969262716756,
   "change_f1": 0.2798727877280297,
   "change_iou": 0.16270470330991943
-}=== runs/stageC/trainMONO_evalFINAL/metrics.json
+}
+=== runs/stageC/trainMONO_evalFINAL/metrics.json
 {
   "oa": 0.8643713948030488,
   "kappa": 0.8080069363741933,
@@ -250,7 +266,8 @@
   "change_recall": 0.44097198976852875,
   "change_f1": 0.33896171483665377,
   "change_iou": 0.2040661662433147
-}=== runs/stageC/trainMONO_evalMONO/metrics.json
+}
+=== runs/stageC/trainMONO_evalMONO/metrics.json
 {
   "oa": 0.8579700467303037,
   "kappa": 0.79865305507034,
@@ -265,7 +282,8 @@
   "change_recall": 0.46161955145202505,
   "change_f1": 0.35669162794363735,
   "change_iou": 0.21705702594169188
-}=== runs/supervised_final_labels_seed0/eval_test/metrics.json
+}
+=== runs/supervised_final_labels_seed0/eval_test/metrics.json
 {
   "oa": 0.8679686943437401,
   "kappa": 0.8132877662082372,
@@ -280,7 +298,8 @@
   "change_recall": 0.28786749613161966,
   "change_f1": 0.3146330115638219,
   "change_iou": 0.1866851633635973
-}=== runs/supervised_frac10_s7_seed0/eval_test/metrics.json
+}
+=== runs/supervised_frac10_s7_seed0/eval_test/metrics.json
 {
   "oa": 0.8487167507946185,
   "kappa": 0.7846857472435464,
@@ -295,7 +314,8 @@
   "change_recall": 0.38990020377854573,
   "change_f1": 0.3277490088474757,
   "change_iou": 0.19599271316418196
-}=== runs/supervised_frac10_seed0/eval_test/metrics.json
+}
+=== runs/supervised_frac10_seed0/eval_test/metrics.json
 {
   "oa": 0.8470993566984778,
   "kappa": 0.7825326556975182,
@@ -310,7 +330,8 @@
   "change_recall": 0.47829752608377146,
   "change_f1": 0.33187098837603013,
   "change_iou": 0.19894803463249197
-}=== runs/supervised_frac40_seed0/eval_test/metrics.json
+}
+=== runs/supervised_frac40_seed0/eval_test/metrics.json
 {
   "oa": 0.8530040841542746,
   "kappa": 0.7916523361821272,
@@ -325,7 +346,8 @@
   "change_recall": 0.48587954606653316,
   "change_f1": 0.34562710092270693,
   "change_iou": 0.20891728891078692
-}=== runs/supervised_half_seed0/eval_test/metrics.json
+}
+=== runs/supervised_half_seed0/eval_test/metrics.json
 {
   "oa": 0.854552873475988,
   "kappa": 0.7937519013529277,
@@ -340,7 +362,8 @@
   "change_recall": 0.4621945526572934,
   "change_f1": 0.3475944151858414,
   "change_iou": 0.2103565966977377
-}=== runs/supervised_only_seed0/eval_test/metrics.json
+}
+=== runs/supervised_only_seed0/eval_test/metrics.json
 {
   "oa": 0.8579700467303037,
   "kappa": 0.79865305507034,
@@ -355,7 +378,8 @@
   "change_recall": 0.46161955145202505,
   "change_f1": 0.35669162794363735,
   "change_iou": 0.21705702594169188
-}=== runs/supervised_only_seed0/object_test/object_metrics.json
+}
+=== runs/supervised_only_seed0/object_test/object_metrics.json
 {
   "object_recall_class1": 0.16739392814037693,
   "object_precision_class1": 0.6085660331170989,
@@ -369,7 +393,8 @@
   "object_n_reference_class2": 5725,
   "object_n_predicted_class2": 2810,
   "object_mean_reference_size_px_class2": 12.477729257641922
-}=== runs/supervised_only_seed1/eval_test/metrics.json
+}
+=== runs/supervised_only_seed1/eval_test/metrics.json
 {
   "oa": 0.8606650982643811,
   "kappa": 0.8023120636184822,
@@ -384,7 +409,8 @@
   "change_recall": 0.5023358689044287,
   "change_f1": 0.36145956040920285,
   "change_iou": 0.22059849831931666
-}=== runs/supervised_only_seed1/object_test/object_metrics.json
+}
+=== runs/supervised_only_seed1/object_test/object_metrics.json
 {
   "object_recall_class1": 0.19735574691300714,
   "object_precision_class1": 0.5525420097081778,
@@ -398,7 +424,8 @@
   "object_n_reference_class2": 5725,
   "object_n_predicted_class2": 2690,
   "object_mean_reference_size_px_class2": 12.477729257641922
-}=== runs/supervised_only_seed2/eval_test/metrics.json
+}
+=== runs/supervised_only_seed2/eval_test/metrics.json
 {
   "oa": 0.8612458693470568,
   "kappa": 0.8033431355356212,
@@ -413,7 +440,8 @@
   "change_recall": 0.5614357627232245,
   "change_f1": 0.3567214160718832,
   "change_iou": 0.2170790878435056
-}=== runs/supervised_only_seed2/object_test/object_metrics.json
+}
+=== runs/supervised_only_seed2/object_test/object_metrics.json
 {
   "object_recall_class1": 0.1949128446755176,
   "object_precision_class1": 0.575498306828411,

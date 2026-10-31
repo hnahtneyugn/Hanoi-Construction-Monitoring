@@ -1,5 +1,5 @@
 .vscode
 /data
 **.pt
-/legacy_runs
+runs/**/val_*.png
 **__pycache__

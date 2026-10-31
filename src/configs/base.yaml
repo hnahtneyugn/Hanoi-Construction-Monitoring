@@ -1,5 +1,5 @@
 paths:
-  root: /workspace/data
+  root: data
   s1_dir: sentinel1_stacked
   s2_dir: sentinel2_processed
   label_dir: labels_monotonic
@@ -8,7 +8,7 @@ paths:
   validity_csv: phase3/patch_month_validity.csv
   label_stats_csv: phase3/patch_label_stats.csv
   norm_stats: phase3/norm_stats.json
-  out_dir: /workspace/runs
+  out_dir: runs
 
 filenames:
   s1: S1_stacked_{year}_{month:02d}.tif

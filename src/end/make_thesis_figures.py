@@ -37,7 +37,7 @@ RUN_MAP = {
         "labels_10pct": "supervised_frac10_seed0",
         "remove_radar": "s2_only_seed0",
         "lambda_0p1": "proposed_lam0p1_seed0",
-        "quarter_params": "supervised__seed0",
+        "quarter_params": "supervised_half_seed0",
         "labels_40pct": "supervised_frac40_seed0",
         "consistency_0p01": "proposed_extra_seed0",
     },

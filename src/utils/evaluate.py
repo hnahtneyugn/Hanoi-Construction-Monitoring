@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--split", default="test")
+    parser.add_argument("--head", default=None)
     parser.add_argument("--out", default=None)
     parser.add_argument("--viz-samples", type=int, default=8)
     args = parser.parse_args()
@@ -37,7 +38,7 @@ def main():
     model = build_model(cfg).to(device)
     state = torch.load(args.checkpoint, map_location=device)
     model.load_state_dict(state["model"])
-    head = primary_semantic_head(cfg)
+    head = args.head if args.head else primary_semantic_head(cfg)
     results, confusion = evaluate(model, loader, cfg, device, head, return_matrix=True)
     print(json.dumps(results, indent=2))
 
