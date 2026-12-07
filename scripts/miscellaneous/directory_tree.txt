@@ -1,7 +1,18 @@
 ../
 ├── .gitignore
 ├── all_metrics.txt
+├── all_objects.txt
+├── compress_raster.py
 ├── data/
+│   ├── composites/
+│   │   ├── composite_2018.tif
+│   │   ├── composite_2019.tif
+│   │   ├── composite_2020.tif
+│   │   ├── composite_2021.tif
+│   │   ├── composite_2022.tif
+│   │   ├── composite_2023.tif
+│   │   ├── composite_2024.tif
+│   │   └── composite_2025.tif
 │   ├── copernicus_dem/
 │   │   ├── Hanoi_DEM_10m.tif
 │   │   └── Hanoi_DEM_GLO30.tif
@@ -64,6 +75,7 @@
 │   │   ├── coverage_overlap.csv
 │   │   ├── flicker_attribution.csv
 │   │   ├── flicker_map.tif
+│   │   ├── gate_sweep.csv
 │   │   ├── label_transitions.csv
 │   │   ├── norm_stats.json
 │   │   ├── patch_label_stats.csv
@@ -77,6 +89,11 @@
 │   │   │   ├── label_transitions.csv
 │   │   │   └── toggle_stats.csv
 │   │   ├── stability_monotonic/
+│   │   │   ├── class_prevalence.csv
+│   │   │   ├── flicker_map.tif
+│   │   │   ├── label_transitions.csv
+│   │   │   └── toggle_stats.csv
+│   │   ├── stability_pred/
 │   │   │   ├── class_prevalence.csv
 │   │   │   ├── flicker_map.tif
 │   │   │   ├── label_transitions.csv
@@ -107,9 +124,178 @@
 │   │   ├── label_2020.tif
 │   │   ├── label_2021.tif
 │   │   ├── label_2022.tif
-│   │   ├── label_2023.tif
-│   │   ├── label_2024.tif
-│   │   └── label_2025.tif
+│   │   └── label_2023.tif
+│   ├── predictions_filled/
+│   │   ├── pred_2018_01.tif
+│   │   ├── pred_2018_03.tif
+│   │   ├── pred_2018_04.tif
+│   │   ├── pred_2018_10.tif
+│   │   ├── pred_2018_11.tif
+│   │   ├── pred_2018_12.tif
+│   │   ├── pred_2019_02.tif
+│   │   ├── pred_2019_03.tif
+│   │   ├── pred_2019_04.tif
+│   │   ├── pred_2019_07.tif
+│   │   ├── pred_2019_08.tif
+│   │   ├── pred_2019_09.tif
+│   │   ├── pred_2019_10.tif
+│   │   ├── pred_2019_11.tif
+│   │   ├── pred_2019_12.tif
+│   │   ├── pred_2020_01.tif
+│   │   ├── pred_2020_02.tif
+│   │   ├── pred_2020_03.tif
+│   │   ├── pred_2020_04.tif
+│   │   ├── pred_2020_05.tif
+│   │   ├── pred_2020_06.tif
+│   │   ├── pred_2020_07.tif
+│   │   ├── pred_2020_08.tif
+│   │   ├── pred_2020_09.tif
+│   │   ├── pred_2020_10.tif
+│   │   ├── pred_2020_11.tif
+│   │   ├── pred_2020_12.tif
+│   │   ├── pred_2021_01.tif
+│   │   ├── pred_2021_02.tif
+│   │   ├── pred_2021_03.tif
+│   │   ├── pred_2021_05.tif
+│   │   ├── pred_2021_06.tif
+│   │   ├── pred_2021_07.tif
+│   │   ├── pred_2021_08.tif
+│   │   ├── pred_2021_09.tif
+│   │   ├── pred_2021_10.tif
+│   │   ├── pred_2021_11.tif
+│   │   ├── pred_2021_12.tif
+│   │   ├── pred_2022_01.tif
+│   │   ├── pred_2022_03.tif
+│   │   ├── pred_2022_04.tif
+│   │   ├── pred_2022_05.tif
+│   │   ├── pred_2022_06.tif
+│   │   ├── pred_2022_07.tif
+│   │   ├── pred_2022_08.tif
+│   │   ├── pred_2022_09.tif
+│   │   ├── pred_2022_10.tif
+│   │   ├── pred_2022_11.tif
+│   │   ├── pred_2022_12.tif
+│   │   ├── pred_2023_01.tif
+│   │   ├── pred_2023_02.tif
+│   │   ├── pred_2023_03.tif
+│   │   ├── pred_2023_04.tif
+│   │   ├── pred_2023_05.tif
+│   │   ├── pred_2023_06.tif
+│   │   ├── pred_2023_08.tif
+│   │   ├── pred_2023_09.tif
+│   │   ├── pred_2023_10.tif
+│   │   ├── pred_2023_11.tif
+│   │   ├── pred_2023_12.tif
+│   │   ├── pred_2024_01.tif
+│   │   ├── pred_2024_02.tif
+│   │   ├── pred_2024_03.tif
+│   │   ├── pred_2024_04.tif
+│   │   ├── pred_2024_05.tif
+│   │   ├── pred_2024_06.tif
+│   │   ├── pred_2024_07.tif
+│   │   ├── pred_2024_08.tif
+│   │   ├── pred_2024_09.tif
+│   │   ├── pred_2024_10.tif
+│   │   ├── pred_2024_11.tif
+│   │   ├── pred_2024_12.tif
+│   │   ├── pred_2025_01.tif
+│   │   ├── pred_2025_02.tif
+│   │   ├── pred_2025_03.tif
+│   │   ├── pred_2025_04.tif
+│   │   ├── pred_2025_05.tif
+│   │   ├── pred_2025_06.tif
+│   │   ├── pred_2025_07.tif
+│   │   ├── pred_2025_08.tif
+│   │   ├── pred_2025_09.tif
+│   │   ├── pred_2025_10.tif
+│   │   ├── pred_2025_11.tif
+│   │   └── pred_2025_12.tif
+│   ├── predictions_roi/
+│   │   ├── masked_counts.csv
+│   │   ├── pred_2018_01.tif
+│   │   ├── pred_2018_03.tif
+│   │   ├── pred_2018_04.tif
+│   │   ├── pred_2018_10.tif
+│   │   ├── pred_2018_11.tif
+│   │   ├── pred_2018_12.tif
+│   │   ├── pred_2019_02.tif
+│   │   ├── pred_2019_03.tif
+│   │   ├── pred_2019_04.tif
+│   │   ├── pred_2019_07.tif
+│   │   ├── pred_2019_08.tif
+│   │   ├── pred_2019_09.tif
+│   │   ├── pred_2019_10.tif
+│   │   ├── pred_2019_11.tif
+│   │   ├── pred_2019_12.tif
+│   │   ├── pred_2020_01.tif
+│   │   ├── pred_2020_02.tif
+│   │   ├── pred_2020_03.tif
+│   │   ├── pred_2020_04.tif
+│   │   ├── pred_2020_05.tif
+│   │   ├── pred_2020_06.tif
+│   │   ├── pred_2020_07.tif
+│   │   ├── pred_2020_08.tif
+│   │   ├── pred_2020_09.tif
+│   │   ├── pred_2020_10.tif
+│   │   ├── pred_2020_11.tif
+│   │   ├── pred_2020_12.tif
+│   │   ├── pred_2021_01.tif
+│   │   ├── pred_2021_02.tif
+│   │   ├── pred_2021_03.tif
+│   │   ├── pred_2021_05.tif
+│   │   ├── pred_2021_06.tif
+│   │   ├── pred_2021_07.tif
+│   │   ├── pred_2021_08.tif
+│   │   ├── pred_2021_09.tif
+│   │   ├── pred_2021_10.tif
+│   │   ├── pred_2021_11.tif
+│   │   ├── pred_2021_12.tif
+│   │   ├── pred_2022_01.tif
+│   │   ├── pred_2022_03.tif
+│   │   ├── pred_2022_04.tif
+│   │   ├── pred_2022_05.tif
+│   │   ├── pred_2022_06.tif
+│   │   ├── pred_2022_07.tif
+│   │   ├── pred_2022_08.tif
+│   │   ├── pred_2022_09.tif
+│   │   ├── pred_2022_10.tif
+│   │   ├── pred_2022_11.tif
+│   │   ├── pred_2022_12.tif
+│   │   ├── pred_2023_01.tif
+│   │   ├── pred_2023_02.tif
+│   │   ├── pred_2023_03.tif
+│   │   ├── pred_2023_04.tif
+│   │   ├── pred_2023_05.tif
+│   │   ├── pred_2023_06.tif
+│   │   ├── pred_2023_08.tif
+│   │   ├── pred_2023_09.tif
+│   │   ├── pred_2023_10.tif
+│   │   ├── pred_2023_11.tif
+│   │   ├── pred_2023_12.tif
+│   │   ├── pred_2024_01.tif
+│   │   ├── pred_2024_02.tif
+│   │   ├── pred_2024_03.tif
+│   │   ├── pred_2024_04.tif
+│   │   ├── pred_2024_05.tif
+│   │   ├── pred_2024_06.tif
+│   │   ├── pred_2024_07.tif
+│   │   ├── pred_2024_08.tif
+│   │   ├── pred_2024_09.tif
+│   │   ├── pred_2024_10.tif
+│   │   ├── pred_2024_11.tif
+│   │   ├── pred_2024_12.tif
+│   │   ├── pred_2025_01.tif
+│   │   ├── pred_2025_02.tif
+│   │   ├── pred_2025_03.tif
+│   │   ├── pred_2025_04.tif
+│   │   ├── pred_2025_05.tif
+│   │   ├── pred_2025_06.tif
+│   │   ├── pred_2025_07.tif
+│   │   ├── pred_2025_08.tif
+│   │   ├── pred_2025_09.tif
+│   │   ├── pred_2025_10.tif
+│   │   ├── pred_2025_11.tif
+│   │   └── pred_2025_12.tif
 │   ├── sentinel1/
 │   │   ├── S1_2018_01_ASC.tif
 │   │   ├── S1_2018_01_DESC.tif
@@ -302,31 +488,6 @@
 │   │   ├── S1_2025_11_DESC.tif
 │   │   ├── S1_2025_12_ASC.tif
 │   │   └── S1_2025_12_DESC.tif
-│   ├── sentinel1_inference_stacked/
-│   │   ├── S1_stacked_2024_01.tif
-│   │   ├── S1_stacked_2024_02.tif
-│   │   ├── S1_stacked_2024_03.tif
-│   │   ├── S1_stacked_2024_04.tif
-│   │   ├── S1_stacked_2024_05.tif
-│   │   ├── S1_stacked_2024_06.tif
-│   │   ├── S1_stacked_2024_07.tif
-│   │   ├── S1_stacked_2024_08.tif
-│   │   ├── S1_stacked_2024_09.tif
-│   │   ├── S1_stacked_2024_10.tif
-│   │   ├── S1_stacked_2024_11.tif
-│   │   ├── S1_stacked_2024_12.tif
-│   │   ├── S1_stacked_2025_01.tif
-│   │   ├── S1_stacked_2025_02.tif
-│   │   ├── S1_stacked_2025_03.tif
-│   │   ├── S1_stacked_2025_04.tif
-│   │   ├── S1_stacked_2025_05.tif
-│   │   ├── S1_stacked_2025_06.tif
-│   │   ├── S1_stacked_2025_07.tif
-│   │   ├── S1_stacked_2025_08.tif
-│   │   ├── S1_stacked_2025_09.tif
-│   │   ├── S1_stacked_2025_10.tif
-│   │   ├── S1_stacked_2025_11.tif
-│   │   └── S1_stacked_2025_12.tif
 │   ├── sentinel1_stacked/
 │   │   ├── S1_stacked_2018_01.tif
 │   │   ├── S1_stacked_2018_02.tif
@@ -399,7 +560,31 @@
 │   │   ├── S1_stacked_2023_09.tif
 │   │   ├── S1_stacked_2023_10.tif
 │   │   ├── S1_stacked_2023_11.tif
-│   │   └── S1_stacked_2023_12.tif
+│   │   ├── S1_stacked_2023_12.tif
+│   │   ├── S1_stacked_2024_01.tif
+│   │   ├── S1_stacked_2024_02.tif
+│   │   ├── S1_stacked_2024_03.tif
+│   │   ├── S1_stacked_2024_04.tif
+│   │   ├── S1_stacked_2024_05.tif
+│   │   ├── S1_stacked_2024_06.tif
+│   │   ├── S1_stacked_2024_07.tif
+│   │   ├── S1_stacked_2024_08.tif
+│   │   ├── S1_stacked_2024_09.tif
+│   │   ├── S1_stacked_2024_10.tif
+│   │   ├── S1_stacked_2024_11.tif
+│   │   ├── S1_stacked_2024_12.tif
+│   │   ├── S1_stacked_2025_01.tif
+│   │   ├── S1_stacked_2025_02.tif
+│   │   ├── S1_stacked_2025_03.tif
+│   │   ├── S1_stacked_2025_04.tif
+│   │   ├── S1_stacked_2025_05.tif
+│   │   ├── S1_stacked_2025_06.tif
+│   │   ├── S1_stacked_2025_07.tif
+│   │   ├── S1_stacked_2025_08.tif
+│   │   ├── S1_stacked_2025_09.tif
+│   │   ├── S1_stacked_2025_10.tif
+│   │   ├── S1_stacked_2025_11.tif
+│   │   └── S1_stacked_2025_12.tif
 │   ├── sentinel2/
 │   │   ├── S2_2018_01.tif
 │   │   ├── S2_2018_03.tif
@@ -489,31 +674,6 @@
 │   │   ├── S2_2025_10.tif
 │   │   ├── S2_2025_11.tif
 │   │   └── S2_2025_12.tif
-│   ├── sentinel2_inference_processed/
-│   │   ├── S2_2024_01_indices.tif
-│   │   ├── S2_2024_02_indices.tif
-│   │   ├── S2_2024_03_indices.tif
-│   │   ├── S2_2024_04_indices.tif
-│   │   ├── S2_2024_05_indices.tif
-│   │   ├── S2_2024_06_indices.tif
-│   │   ├── S2_2024_07_indices.tif
-│   │   ├── S2_2024_08_indices.tif
-│   │   ├── S2_2024_09_indices.tif
-│   │   ├── S2_2024_10_indices.tif
-│   │   ├── S2_2024_11_indices.tif
-│   │   ├── S2_2024_12_indices.tif
-│   │   ├── S2_2025_01_indices.tif
-│   │   ├── S2_2025_02_indices.tif
-│   │   ├── S2_2025_03_indices.tif
-│   │   ├── S2_2025_04_indices.tif
-│   │   ├── S2_2025_05_indices.tif
-│   │   ├── S2_2025_06_indices.tif
-│   │   ├── S2_2025_07_indices.tif
-│   │   ├── S2_2025_08_indices.tif
-│   │   ├── S2_2025_09_indices.tif
-│   │   ├── S2_2025_10_indices.tif
-│   │   ├── S2_2025_11_indices.tif
-│   │   └── S2_2025_12_indices.tif
 │   └── sentinel2_processed/
 │       ├── S2_2018_01_indices.tif
 │       ├── S2_2018_03_indices.tif
@@ -574,13 +734,38 @@
 │       ├── S2_2023_09_indices.tif
 │       ├── S2_2023_10_indices.tif
 │       ├── S2_2023_11_indices.tif
-│       └── S2_2023_12_indices.tif
+│       ├── S2_2023_12_indices.tif
+│       ├── S2_2024_01_indices.tif
+│       ├── S2_2024_02_indices.tif
+│       ├── S2_2024_03_indices.tif
+│       ├── S2_2024_04_indices.tif
+│       ├── S2_2024_05_indices.tif
+│       ├── S2_2024_06_indices.tif
+│       ├── S2_2024_07_indices.tif
+│       ├── S2_2024_08_indices.tif
+│       ├── S2_2024_09_indices.tif
+│       ├── S2_2024_10_indices.tif
+│       ├── S2_2024_11_indices.tif
+│       ├── S2_2024_12_indices.tif
+│       ├── S2_2025_01_indices.tif
+│       ├── S2_2025_02_indices.tif
+│       ├── S2_2025_03_indices.tif
+│       ├── S2_2025_04_indices.tif
+│       ├── S2_2025_05_indices.tif
+│       ├── S2_2025_06_indices.tif
+│       ├── S2_2025_07_indices.tif
+│       ├── S2_2025_08_indices.tif
+│       ├── S2_2025_09_indices.tif
+│       ├── S2_2025_10_indices.tif
+│       ├── S2_2025_11_indices.tif
+│       └── S2_2025_12_indices.tif
 ├── figures/
 │   ├── fig_area_series.png
 │   ├── fig_class_fraction_facets.png
 │   ├── fig_class_prevalence.png
 │   ├── fig_cluster_sizes.png
 │   ├── fig_effect_size.png
+│   ├── fig_gate_sweep.png
 │   ├── fig_label_fraction.png
 │   └── fig_seed_spread.png
 ├── hanoi_assets/
@@ -653,6 +838,23 @@
 │   │       ├── val_epoch030.png
 │   │       ├── val_epoch040.png
 │   │       └── val_epoch050.png
+│   ├── heads/
+│   │   ├── s1/
+│   │   │   ├── change_legend.png
+│   │   │   ├── class_legend.png
+│   │   │   ├── confusion.csv
+│   │   │   ├── confusion.png
+│   │   │   ├── metrics.json
+│   │   │   ├── test_qualitative_s1.png
+│   │   │   └── test_qualitative_s2.png
+│   │   └── s2/
+│   │       ├── change_legend.png
+│   │       ├── class_legend.png
+│   │       ├── confusion.csv
+│   │       ├── confusion.png
+│   │       ├── metrics.json
+│   │       ├── test_qualitative_s1.png
+│   │       └── test_qualitative_s2.png
 │   ├── proposed_extra_seed0/
 │   │   ├── best.pt
 │   │   ├── config.json
@@ -1016,6 +1218,7 @@
 │   │       ├── val_epoch030.png
 │   │       └── val_epoch040.png
 │   └── supervised_only_seed2/
+│       ├── area_series.csv
 │       ├── best.pt
 │       ├── config.json
 │       ├── confusion_best.csv
@@ -1048,7 +1251,6 @@
 │   │   └── crawl_sentinel_2.py
 │   ├── miscellaneous/
 │   │   ├── directory_tree.txt
-│   │   ├── download_lightning.py
 │   │   ├── handle_sentinel2_bands_logs.py
 │   │   └── print_directory_tree.py
 │   ├── preprocess_data/
@@ -1076,13 +1278,17 @@
 │       │   ├── fig_3_availability.png
 │       │   ├── fig_4_1_worked_example.png
 │       │   ├── fig_4_3_lia_correction.png
-│       │   └── fig_4_3_orbit_asymmetry.png
+│       │   ├── fig_4_3_orbit_asymmetry.png
+│       │   └── fig_5_7_annual_grid.png
 │       ├── viz_3_1.py
 │       ├── viz_4_1.py
 │       ├── viz_4_3_1.py
-│       └── viz_4_3_2.py
+│       ├── viz_4_3_2.py
+│       └── viz_5_7_december_grid.py
 ├── src/
 │   ├── __init__.py
+│   ├── __pycache__/
+│   │   └── __init__.cpython-312.pyc
 │   ├── configs/
 │   │   ├── base.yaml
 │   │   ├── ds_unet_high.yaml
@@ -1102,19 +1308,48 @@
 │   │   └── supervised_only.yaml
 │   ├── end/
 │   │   ├── __init__.py
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── composite_annual.cpython-312.pyc
+│   │   │   ├── make_thesis_figures.cpython-312.pyc
+│   │   │   ├── mask_to_roi.cpython-312.pyc
+│   │   │   ├── monthly_series.cpython-312.pyc
+│   │   │   ├── preflight.cpython-312.pyc
+│   │   │   └── run_all.cpython-312.pyc
 │   │   ├── construction_clusters.py
+│   │   ├── figures/
+│   │   │   ├── fig_class_fraction_facets.png
+│   │   │   ├── fig_class_prevalence.png
+│   │   │   ├── fig_cluster_sizes.png
+│   │   │   ├── fig_effect_size.png
+│   │   │   ├── fig_label_fraction.png
+│   │   │   └── fig_seed_spread.png
 │   │   ├── make_thesis_figures.py
+│   │   ├── mask_to_roi.py
 │   │   ├── preflight.py
 │   │   ├── run_all.py
 │   │   └── sample_validation_points.py
 │   ├── models/
 │   │   ├── __init__.py
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── decoders.cpython-312.pyc
+│   │   │   ├── dual_stream.cpython-312.pyc
+│   │   │   ├── encoders.cpython-312.pyc
+│   │   │   └── siamese.cpython-312.pyc
 │   │   ├── decoders.py
 │   │   ├── dual_stream.py
 │   │   ├── encoders.py
 │   │   └── siamese.py
 │   ├── training/
 │   │   ├── __init__.py
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── config.cpython-312.pyc
+│   │   │   ├── dataset.cpython-312.pyc
+│   │   │   ├── losses.cpython-312.pyc
+│   │   │   ├── metrics.cpython-312.pyc
+│   │   │   └── train.cpython-312.pyc
 │   │   ├── config.py
 │   │   ├── dataset.py
 │   │   ├── losses.py
@@ -1122,6 +1357,13 @@
 │   │   └── train.py
 │   └── utils/
 │       ├── __init__.py
+│       ├── __pycache__/
+│       │   ├── __init__.cpython-312.pyc
+│       │   ├── area_series.cpython-312.pyc
+│       │   ├── evaluate.cpython-312.pyc
+│       │   ├── infer_full_roi.cpython-312.pyc
+│       │   ├── plot_history.cpython-312.pyc
+│       │   └── visualization.cpython-312.pyc
 │       ├── area_series.py
 │       ├── evaluate.py
 │       ├── infer_full_roi.py

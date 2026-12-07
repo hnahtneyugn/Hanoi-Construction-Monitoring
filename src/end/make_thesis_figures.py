@@ -287,16 +287,17 @@ def fig_cluster_sizes(cluster_csv, out_dir):
     if df.empty:
         print("no_full_scope_rows")
         return
-    df["transition"] = df["year_1"].astype(str) + "to" + df["year_2"].astype(str)
+    df["transition"] = df["year_1"].astype(str) + " - " + df["year_2"].astype(str)
     pivot = df.pivot_table(index="transition", columns="size_bin",
                            values="total_m2", aggfunc="sum").fillna(0.0)
+    order = ["1px_100m2", "2to9px_200to900m2", "10to49px_1000to4900m2", "50px_plus_5000m2_plus"]
+    pivot = pivot.reindex(columns=[c for c in order if c in pivot.columns])
     fig, ax = plt.subplots(figsize=FIGSIZE_WIDE)
     bottom = np.zeros(len(pivot))
     shades = ["#C6DBEF", "#6BAED6", "#2171B5", "#08306B"]
     for i, col in enumerate(pivot.columns):
         values = pivot[col].to_numpy() / 1e6
-        ax.bar(pivot.index, values, 0.62, bottom=bottom, label=col,
-               color=shades[i % len(shades)], edgecolor="white", linewidth=1.0)
+        ax.bar(pivot.index, values, 0.62, bottom=bottom, label=col.replace("to", " - "), color=shades[i % len(shades)], edgecolor="white", linewidth=1.0)
         bottom = bottom + values
     style_axes(ax, "", "new construction, km squared",
                "New construction area by cluster size")
