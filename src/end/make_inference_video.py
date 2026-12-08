@@ -23,6 +23,7 @@ MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July",
                "August", "September", "October", "November", "December")
 DPI = 100
 MACRO_BLOCK = 16
+OUTPUT_FPS = 24
 
 
 def parse_month(text):
@@ -116,8 +117,9 @@ def write_video(frames, args):
     out_dir = os.path.dirname(args.out)
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
-    hold = max(int(round(args.hold_last * args.fps)), 0)
-    writer = imageio.get_writer(args.out, format="FFMPEG", fps=args.fps, codec="libx264",
+    repeat = max(int(round(OUTPUT_FPS / args.fps)), 1)
+    hold = max(int(round(args.hold_last * OUTPUT_FPS)), 0)
+    writer = imageio.get_writer(args.out, format="FFMPEG", fps=OUTPUT_FPS, codec="libx264",
                                 quality=8, pixelformat="yuv420p", macro_block_size=MACRO_BLOCK)
     count = 0
     last = None
@@ -128,14 +130,15 @@ def write_video(frames, args):
                 shape = frame.shape
             elif frame.shape != shape:
                 raise RuntimeError(f"frame_shape_changed={frame.shape}_first={shape}")
-            writer.append_data(frame)
+            for _ in range(repeat):
+                writer.append_data(frame)
             last = frame
             count += 1
         for _ in range(hold if last is not None else 0):
             writer.append_data(last)
     finally:
         writer.close()
-    return count, hold
+    return count, repeat, hold
 
 
 def generate_frames(present, lut, args):
@@ -180,8 +183,8 @@ def main():
     if not present:
         raise FileNotFoundError(f"no_prediction_rasters_in={args.pred_dir}")
     lut = build_lut(args.built_only)
-    count, hold = write_video(generate_frames(present, lut, args), args)
-    print(f"written={args.out}_frames={count}_hold_frames={hold}_fps={args.fps}")
+    count, repeat, hold = write_video(generate_frames(present, lut, args), args)
+    print(f"written={args.out}_maps={count}_seconds_per_map={repeat / OUTPUT_FPS:.2f}_hold_seconds={hold / OUTPUT_FPS:.2f}")
 
 
 if __name__ == "__main__":

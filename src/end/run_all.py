@@ -141,11 +141,6 @@ def phase5(headline, seed, years, months, stride, force, log_path):
                    "--label-dir", label_dir, "--patches", patches,
                    "--out-dir", os.path.join(phase5_dir, out_name)], log_path)
 
-    ok &= run([sys.executable, os.path.join(PHASE5_DIR, "sample_validation_points.py"),
-               "--pred-dir", pred_dir, "--patches", patches,
-               "--year-1", "2019", "--year-2", "2023",
-               "--out-dir", os.path.join(phase5_dir, "validation")], log_path)
-
     ok &= run([sys.executable, os.path.join(PHASE5_DIR, "make_thesis_figures.py"),
                "--runs-dir", RUNS_DIR,
                "--prevalence-csv", os.path.join(DATA_ROOT, "phase3", "stability_monotonic", "class_prevalence.csv"),

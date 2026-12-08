@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 
 
-OUTPUT_DIR = "../data/osm_yearly_roads"
+OUTPUT_DIR = "../../data/osm_yearly_roads"
 ROI_GEOJSON_PATH = "../../hanoi_assets/Hanoi_Admin_Borders.geojson"
 
 YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]

@@ -3,7 +3,7 @@ import rasterio
 from rasterio.features import rasterize
 
 GEOJSON_PATH = "../../data/osm_yearly_roads/hanoi_roads_2025.geojson"
-REFERENCE_RASTER_PATH = "../../data/sentinel1/S1_2025_12.tif"
+REFERENCE_RASTER_PATH = "../../data/sentinel1/S1_2025_12_ASC.tif"
 TARGET_PATH = "../../data/openstreetmap/road_class_labels.tif"
 
 WIDTH_BY_TYPE = {

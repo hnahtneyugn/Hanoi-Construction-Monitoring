@@ -257,27 +257,6 @@ def fig_gate_sweep(gate_csv, out_dir):
     save(fig, out_dir, "fig_gate_sweep.png")
 
 
-def fig_area_series(area_csv, out_dir):
-    if not area_csv or not os.path.exists(area_csv):
-        print(f"missing={area_csv}")
-        return
-    df = pd.read_csv(area_csv)
-    pivot = df.pivot_table(index="year", columns="class", values="pred_frac", aggfunc="sum")
-    pivot = pivot.reindex(columns=[c for c in CLASS_NAMES if c in pivot.columns])
-    fig, ax = plt.subplots(figsize=FIGSIZE_WIDE)
-    bottom = np.zeros(len(pivot))
-    for name in pivot.columns:
-        values = pivot[name].to_numpy()
-        ax.fill_between(pivot.index, bottom, bottom + values, label=name,
-                        color=CLASS_COLORS[CLASS_NAMES.index(name)],
-                        linewidth=1.2, edgecolor="white")
-        bottom = bottom + values
-    style_axes(ax, "year", "fraction of valid pixels",
-               "Predicted land cover composition, fraction of valid pixels")
-    ax.legend(fontsize=8, frameon=False, ncol=3)
-    save(fig, out_dir, "fig_area_series.png")
-
-
 def fig_cluster_sizes(cluster_csv, out_dir):
     if not cluster_csv or not os.path.exists(cluster_csv):
         print(f"missing={cluster_csv}")
@@ -325,7 +304,6 @@ def main():
     fig_class_fraction_facets(args.runs_dir, args.out)
     fig_class_prevalence(args.prevalence_csv, args.out)
     fig_gate_sweep(args.gate_csv, args.out)
-    fig_area_series(args.area_csv, args.out)
     fig_cluster_sizes(args.cluster_csv, args.out)
     print("done")
 
